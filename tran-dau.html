@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trận đấu — Football Management</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar"></nav>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Trận đấu</h1>
+        <p>V.League 1 · Mùa 2024–25 · Vòng 18</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="openModal('modal-tran')">
+          <i class="ti ti-plus" aria-hidden="true"></i>Tạo trận
+        </button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:280px 1fr;gap:16px;align-items:start">
+      <!-- Danh sách trận -->
+      <div style="display:flex;flex-direction:column;gap:8px" id="match-list-wrap">
+        <div style="font-size:12px;font-weight:500;color:var(--text-3);padding:0 4px">Vòng 18 · Tháng 6/2024</div>
+        <div id="match-list"></div>
+      </div>
+
+      <!-- Chi tiết trận -->
+      <div id="match-detail">
+        <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px;gap:10px;text-align:center">
+          <i class="ti ti-ball-football" style="font-size:36px;color:var(--gray-400)"></i>
+          <p style="font-size:13px;color:var(--text-3)">Chọn một trận đấu để xem chi tiết</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal tạo trận -->
+<div id="modal-tran" class="modal-backdrop" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Tạo trận đấu mới</span>
+      <button class="btn-icon" onclick="closeModal('modal-tran')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Đội nhà</label>
+        <select id="new-doi-nha"></select>
+      </div>
+      <div class="field">
+        <label>Đội khách</label>
+        <select id="new-doi-khach"></select>
+      </div>
+      <div class="field">
+        <label>Ngày thi đấu</label>
+        <input type="date" id="new-ngay">
+      </div>
+      <div class="field">
+        <label>Giờ</label>
+        <input type="time" id="new-gio" value="19:00">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-tran')">Hủy</button>
+      <button class="btn btn-primary" onclick="taoDoi()">Tạo trận</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal đăng ký danh sách thi đấu -->
+<div id="modal-dk" class="modal-backdrop" style="display:none">
+  <div class="modal" style="width:680px;max-width:95vw">
+    <div class="modal-header">
+      <span class="modal-title">Đăng ký danh sách thi đấu</span>
+      <button class="btn-icon" onclick="closeModal('modal-dk')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body" style="max-height:60vh;overflow-y:auto">
+      <div id="dk-content"></div>
+    </div>
+    <div class="modal-footer">
+      <div id="dk-status" style="flex:1;font-size:13px;color:var(--text-2)"></div>
+      <button class="btn btn-secondary" onclick="closeModal('modal-dk')">Hủy</button>
+      <button class="btn btn-primary" onclick="luuDanhSach()"><i class="ti ti-check" aria-hidden="true"></i>Lưu danh sách</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:center;justify-content:center}
+.modal{background:var(--surface);border-radius:var(--radius-lg);width:440px;max-width:95vw;box-shadow:var(--shadow-md)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:0.5px solid var(--border)}
+.modal-title{font-size:15px;font-weight:600;color:var(--text)}
+.modal-body{padding:20px;display:flex;flex-direction:column;gap:14px}
+.modal-footer{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:0.5px solid var(--border)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:500;color:var(--text-2)}
+.field input,.field select{width:100%}
+.btn-icon{background:none;border:none;cursor:pointer;color:var(--text-2);font-size:18px;display:flex;align-items:center}
+.match-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;cursor:pointer;transition:border-color .12s,background .12s}
+.match-card:hover{background:var(--bg)}
+.match-card.selected{border-color:var(--blue-600);background:var(--blue-50)}
+.score-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.team-lbl{font-size:13px;font-weight:500;color:var(--text);flex:1}
+.team-lbl.right{text-align:right}
+.score-txt{font-size:20px;font-weight:600;color:var(--text);min-width:52px;text-align:center}
+.event-row{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--bg);border-radius:var(--radius-md)}
+.event-min{font-size:12px;font-weight:600;color:var(--text-3);min-width:28px}
+.event-body{font-size:12px;color:var(--text);flex:1}
+.event-body small{display:block;font-size:11px;color:var(--text-3);margin-top:1px}
+.player-pick-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--radius-md)}
+.player-pick-row:hover{background:var(--bg)}
+.add-btn{width:26px;height:26px;border-radius:50%;border:0.5px solid var(--border-2);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-3);font-size:14px;flex-shrink:0}
+.add-btn:hover{background:var(--blue-50);border-color:var(--blue-600);color:var(--blue-600)}
+.add-btn.added{background:var(--green-50);border-color:var(--green-600);color:var(--green-600);cursor:default}
+.rm-btn{width:26px;height:26px;border-radius:50%;border:0.5px solid var(--border-2);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-3);font-size:14px;flex-shrink:0}
+.rm-btn:hover{background:var(--red-50);border-color:var(--red-600);color:var(--red-600)}
+.section-sep{font-size:11px;font-weight:500;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 6px;padding-bottom:4px;border-bottom:0.5px solid var(--border)}
+</style>
+
+<script src="js/data.js"></script>
+<script>
+// ---- DATA ----
+const tranDaus = [
+  { id: 1, muaId: 1, doiNhaId: 1, doiKhachId: 3, ngay: '16/06/2024', gio: '19:00', sanId: 1, trangThai: 'live',     banNha: 2, banKhach: 1 },
+  { id: 2, muaId: 1, doiNhaId: 2, doiKhachId: 4, ngay: '16/06/2024', gio: '19:00', sanId: 2, trangThai: 'upcoming', banNha: null, banKhach: null },
+  { id: 3, muaId: 1, doiNhaId: 3, doiKhachId: 2, ngay: '14/06/2024', gio: '17:00', sanId: 3, trangThai: 'done',     banNha: 0, banKhach: 0 },
+];
+const suKiens = [
+  { id: 1, tranId: 1, dsId: 1, loai: 'goal',    phut: 23, ctId: 1 },
+  { id: 2, tranId: 1, dsId: 5, loai: 'yellow',  phut: 41, ctId: 14 },
+  { id: 3, tranId: 1, dsId: 2, loai: 'goal',    phut: 55, ctId: 2 },
+  { id: 4, tranId: 1, dsId: null, loai: 'system', phut: 60, ctId: null, note: 'Bắt đầu hiệp 2' },
+  { id: 5, tranId: 1, dsId: 6, loai: 'goal',    phut: 63, ctId: 13 },
+];
+const danhSachThiDau = [
+  { id: 1, tranId: 1, doiId: 1, ctId: 1 },
+  { id: 2, tranId: 1, doiId: 1, ctId: 2 },
+  { id: 3, tranId: 1, doiId: 1, ctId: 3 },
+  { id: 4, tranId: 1, doiId: 1, ctId: 4 },
+  { id: 5, tranId: 1, doiId: 3, ctId: 13 },
+  { id: 6, tranId: 1, doiId: 3, ctId: 14 },
+];
+const MAX_CT = 16;
+let selectedTranId = null;
+let dkSelected = [];   // ctIds được chọn trong modal DK
+let dkDoiId = null;
+
+const loaiMap = {
+  goal:   { icon: 'ti-circle-dot', color: 'var(--green-600)',  label: 'Bàn thắng' },
+  yellow: { icon: 'ti-square',     color: '#E6B800',           label: 'Thẻ vàng' },
+  red:    { icon: 'ti-square',     color: 'var(--red-600)',    label: 'Thẻ đỏ' },
+  sub:    { icon: 'ti-arrows-exchange', color: 'var(--blue-600)', label: 'Thay người' },
+  system: { icon: 'ti-info-circle', color: 'var(--text-3)',    label: 'Hệ thống' },
+};
+
+// ---- INIT ----
+function init() {
+  renderSidebar($('#sidebar'));
+  populateDoiSelect();
+  renderMatchList();
+}
+
+function populateDoiSelect() {
+  const opts = DB.doiBong.map(d => `<option value="${d.id}">${d.ten}</option>`).join('');
+  $('#new-doi-nha').innerHTML = opts;
+  $('#new-doi-khach').innerHTML = opts;
+}
+
+// ---- MATCH LIST ----
+function renderMatchList() {
+  $('#match-list').innerHTML = tranDaus.map(t => {
+    const nha = DB.doiBong.find(d => d.id === t.doiNhaId);
+    const khach = DB.doiBong.find(d => d.id === t.doiKhachId);
+    const tthMap = { live: { cls: 'badge-danger', txt: 'LIVE' }, upcoming: { cls: 'badge-info', txt: 'Sắp diễn ra' }, done: { cls: 'badge-warn', txt: 'Kết thúc' } };
+    const tt = tthMap[t.trangThai];
+    const score = t.trangThai !== 'upcoming' ? `${t.banNha} – ${t.banKhach}` : `<span style="font-size:13px;color:var(--text-3)">vs</span>`;
+    return `<div class="match-card ${selectedTranId===t.id?'selected':''}" style="margin-bottom:8px" onclick="selectTran(${t.id})">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <span class="badge ${tt.cls}" style="font-size:10px">${tt.txt}</span>
+        <span style="font-size:11px;color:var(--text-3)">${DB.sanVanDong.find(s=>s.id===t.sanId)?.ten || '—'}</span>
+      </div>
+      <div class="score-row">
+        <span class="team-lbl">${nha?.ten}</span>
+        <span class="score-txt">${score}</span>
+        <span class="team-lbl right">${khach?.ten}</span>
+      </div>
+      <div style="font-size:11px;color:var(--text-3);margin-top:4px"><i class="ti ti-calendar" style="font-size:11px"></i> ${t.ngay} · ${t.gio}</div>
+    </div>`;
+  }).join('');
+}
+
+// ---- MATCH DETAIL ----
+function selectTran(id) {
+  selectedTranId = id;
+  renderMatchList();
+  renderDetail(id);
+}
+
+function renderDetail(id) {
+  const t = tranDaus.find(x => x.id === id);
+  const nha   = DB.doiBong.find(d => d.id === t.doiNhaId);
+  const khach = DB.doiBong.find(d => d.id === t.doiKhachId);
+  const sk = suKiens.filter(s => s.tranId === id);
+  const dsNha   = danhSachThiDau.filter(d => d.tranId === id && d.doiId === t.doiNhaId);
+  const dsKhach = danhSachThiDau.filter(d => d.tranId === id && d.doiId === t.doiKhachId);
+
+  $('#match-detail').innerHTML = `
+    <div class="card" style="padding:16px 18px;display:flex;flex-direction:column;gap:16px">
+      <!-- Header -->
+      <div style="background:var(--bg);border-radius:var(--radius-md);padding:14px;display:flex;align-items:center;justify-content:center;gap:24px">
+        <div style="text-align:center">
+          ${avatar(nha.vietTat, nha.avClass, 40)}
+          <div style="font-size:13px;font-weight:500;margin-top:4px">${nha.ten}</div>
+          <div style="font-size:11px;color:var(--text-3)">Đội nhà</div>
+        </div>
+        <div style="text-align:center">
+          ${t.trangThai!=='upcoming' ? `<div style="font-size:28px;font-weight:600;letter-spacing:-.02em">${t.banNha} – ${t.banKhach}</div>` : `<div style="font-size:18px;color:var(--text-3)">vs</div>`}
+          <div style="font-size:11px;color:var(--text-3);margin-top:2px">${t.ngay} · ${t.gio}</div>
+        </div>
+        <div style="text-align:center">
+          ${avatar(khach.vietTat, khach.avClass, 40)}
+          <div style="font-size:13px;font-weight:500;margin-top:4px">${khach.ten}</div>
+          <div style="font-size:11px;color:var(--text-3)">Đội khách</div>
+        </div>
+      </div>
+
+      <!-- Sự kiện -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div style="font-size:13px;font-weight:600">Sự kiện trận đấu</div>
+          <button class="btn btn-primary btn-sm" onclick="openAddEvent(${id})"><i class="ti ti-plus" aria-hidden="true"></i>Ghi sự kiện</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px" id="sk-list">
+          ${sk.length ? sk.map(renderSuKien).join('') : `<div class="empty" style="padding:20px"><i class="ti ti-calendar-off"></i><p>Chưa có sự kiện</p></div>`}
+        </div>
+      </div>
+
+      <!-- Danh sách thi đấu -->
+      <div>
+        <div style="font-size:13px;font-weight:600;margin-bottom:10px">Danh sách thi đấu</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          ${renderDSTD(nha, dsNha, id)}
+          ${renderDSTD(khach, dsKhach, id)}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderSuKien(sk) {
+  const ct = DB.cauThu.find(c => c.id === sk.ctId);
+  const doi = ct ? DB.doiBong.find(d => DB.cauThu.find(c=>c.id===sk.ctId)?.doiId===d.id) : null;
+  const loai = loaiMap[sk.loai] || loaiMap.system;
+  return `<div class="event-row">
+    <span class="event-min">${sk.phut ? sk.phut+"'" : '—'}</span>
+    <i class="ti ${loai.icon}" style="font-size:16px;color:${loai.color};flex-shrink:0" aria-hidden="true"></i>
+    <div class="event-body">
+      ${ct ? ct.hoTen : (sk.note || loai.label)}
+      ${ct ? `<small>${doi?.ten || ''} · ${loai.label}</small>` : ''}
+    </div>
+    <button onclick="xoaSuKien(${sk.id})" style="background:none;border:none;cursor:pointer;color:var(--text-3);font-size:14px"><i class="ti ti-x"></i></button>
+  </div>`;
+}
+
+function renderDSTD(doi, ds, tranId) {
+  const cts = ds.map(d => DB.cauThu.find(c=>c.id===d.ctId)).filter(Boolean);
+  return `<div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+      <div style="font-size:12px;font-weight:500;color:var(--text-2)">${doi.ten} (${cts.length}/${MAX_CT})</div>
+      <button class="btn btn-secondary btn-sm" onclick="openDK(${tranId},${doi.id})"><i class="ti ti-edit" aria-hidden="true"></i>Sửa</button>
+    </div>
+    <div class="quota-track"><div class="quota-fill ${cts.length>=11&&cts.length<=16?'ok':''}" style="width:${Math.round(cts.length/MAX_CT*100)}%"></div></div>
+    ${cts.length ? `<div style="display:flex;flex-direction:column;gap:3px;margin-top:6px">
+      ${cts.map(c=>`<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:0.5px solid var(--border)">
+        <span style="font-size:11px;font-weight:500;color:var(--text-3);min-width:20px">${c.soAo}</span>
+        ${posBadge(c.viTri)}
+        <span style="font-size:12px;color:var(--text)">${c.hoTen}</span>
+      </div>`).join('')}
+    </div>` : `<div style="font-size:12px;color:var(--text-3);padding:8px 0">Chưa đăng ký cầu thủ</div>`}
+  </div>`;
+}
+
+// ---- ADD EVENT ----
+let addEventTranId = null;
+function openAddEvent(tranId) {
+  addEventTranId = tranId;
+  const t = tranDaus.find(x=>x.id===tranId);
+  const dsAll = danhSachThiDau.filter(d=>d.tranId===tranId);
+  const cts = dsAll.map(d=>DB.cauThu.find(c=>c.id===d.ctId)).filter(Boolean);
+  const doi1 = DB.doiBong.find(d=>d.id===t.doiNhaId);
+  const doi2 = DB.doiBong.find(d=>d.id===t.doiKhachId);
+  const modal = document.createElement('div');
+  modal.className = 'modal-backdrop'; modal.id = 'modal-event';
+  modal.innerHTML = `<div class="modal"><div class="modal-header"><span class="modal-title">Ghi sự kiện</span><button class="btn-icon" onclick="document.getElementById('modal-event').remove()"><i class="ti ti-x"></i></button></div>
+  <div class="modal-body">
+    <div class="field"><label>Loại sự kiện</label><select id="ev-loai"><option value="goal">Bàn thắng</option><option value="yellow">Thẻ vàng</option><option value="red">Thẻ đỏ</option><option value="sub">Thay người</option><option value="system">Sự kiện hệ thống</option></select></div>
+    <div class="field"><label>Phút</label><input type="number" id="ev-phut" placeholder="45" min="1" max="120"></div>
+    <div class="field"><label>Cầu thủ (từ danh sách thi đấu)</label>
+      <select id="ev-ct"><option value="">— Không liên quan cầu thủ —</option>
+        <optgroup label="${doi1.ten}">${cts.filter(c=>c.doiId===t.doiNhaId).map(c=>`<option value="${c.id}">${c.soAo}. ${c.hoTen}</option>`).join('')}</optgroup>
+        <optgroup label="${doi2.ten}">${cts.filter(c=>c.doiId===t.doiKhachId).map(c=>`<option value="${c.id}">${c.soAo}. ${c.hoTen}</option>`).join('')}</optgroup>
+      </select>
+    </div>
+    <div class="field" id="ev-note-wrap" style="display:none"><label>Ghi chú</label><input type="text" id="ev-note" placeholder="Nội dung sự kiện"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-secondary" onclick="document.getElementById('modal-event').remove()">Hủy</button><button class="btn btn-primary" onclick="luuSuKien()"><i class="ti ti-check"></i>Lưu</button></div>
+  </div>`;
+  document.body.appendChild(modal);
+  $('#ev-loai').onchange = () => { $('#ev-note-wrap').style.display = $('#ev-loai').value==='system'?'':'none'; };
+}
+
+function luuSuKien() {
+  const loai = $('#ev-loai').value;
+  const phut = parseInt($('#ev-phut').value) || null;
+  const ctId = parseInt($('#ev-ct').value) || null;
+  const note = $('#ev-note')?.value.trim() || '';
+  const id = suKiens.length ? Math.max(...suKiens.map(s=>s.id))+1 : 1;
+  suKiens.push({ id, tranId: addEventTranId, dsId: null, loai, phut, ctId, note });
+  document.getElementById('modal-event')?.remove();
+  renderDetail(addEventTranId);
+  toast('Đã ghi sự kiện');
+}
+
+function xoaSuKien(id) {
+  const idx = suKiens.findIndex(s=>s.id===id);
+  if (idx>-1) suKiens.splice(idx,1);
+  if (selectedTranId) renderDetail(selectedTranId);
+  toast('Đã xóa sự kiện');
+}
+
+// ---- ĐĂNG KÝ DANH SÁCH THI ĐẤU ----
+function openDK(tranId, doiId) {
+  dkDoiId = doiId;
+  const t = tranDaus.find(x=>x.id===tranId);
+  selectedTranId = tranId;
+  const doi = DB.doiBong.find(d=>d.id===doiId);
+  const muaGiai = DB.muaGiai.find(m=>m.id===t.muaId);
+  const daDK = danhSachThiDau.filter(d=>d.tranId===tranId && d.doiId===doiId).map(d=>d.ctId);
+  dkSelected = [...daDK];
+  const pool = DB.cauThu.filter(c => c.doiId === doiId);
+
+  $('#dk-content').innerHTML = `
+    <div style="background:var(--bg);border-radius:var(--radius-md);padding:10px 14px;margin-bottom:14px;font-size:13px">
+      <strong>${doi.ten}</strong> · ${muaGiai?.ten || '2024–25'} · Tối đa ${MAX_CT} cầu thủ
+    </div>
+    <div class="section-sep">Cầu thủ đội (${pool.length} người)</div>
+    <div id="dk-pool">${pool.map(c=>`
+      <div class="player-pick-row" id="pr-${c.id}">
+        <span style="font-size:12px;font-weight:500;color:var(--text-3);min-width:22px">${c.soAo}</span>
+        ${posBadge(c.viTri)}
+        <span style="font-size:13px;color:var(--text);flex:1">${c.hoTen}<small style="display:block;font-size:11px;color:var(--text-3)">${c.quocTich}</small></span>
+        <button class="add-btn ${dkSelected.includes(c.id)?'added':''}" id="ab-${c.id}" onclick="toggleDK(${c.id})" ${dkSelected.includes(c.id)?'disabled':''}>
+          <i class="ti ${dkSelected.includes(c.id)?'ti-check':'ti-plus'}"></i>
+        </button>
+      </div>`).join('')}</div>
+    <div class="section-sep" style="margin-top:14px">Đã chọn <span id="dk-count">${dkSelected.length}</span>/${MAX_CT}</div>
+    <div class="quota-track"><div class="quota-fill ${dkSelected.length>=11?'ok':''}" id="dk-bar" style="width:${Math.round(dkSelected.length/MAX_CT*100)}%"></div></div>
+    <div id="dk-selected-list" style="display:flex;flex-direction:column;gap:4px;margin-top:8px">${renderDKSelected()}</div>
+  `;
+  updateDKStatus();
+  openModal('modal-dk');
+}
+
+function toggleDK(ctId) {
+  if (dkSelected.includes(ctId)) return;
+  if (dkSelected.length >= MAX_CT) { toast('Đã đủ 16 cầu thủ', 'error'); return; }
+  dkSelected.push(ctId);
+  const btn = $('#ab-'+ctId);
+  if (btn) { btn.className='add-btn added'; btn.innerHTML='<i class="ti ti-check"></i>'; btn.disabled=true; }
+  updateDKCount();
+  $('#dk-selected-list').innerHTML = renderDKSelected();
+}
+
+function removeDK(ctId) {
+  dkSelected = dkSelected.filter(x=>x!==ctId);
+  const btn = $('#ab-'+ctId);
+  if (btn) { btn.className='add-btn'; btn.innerHTML='<i class="ti ti-plus"></i>'; btn.disabled=false; }
+  updateDKCount();
+  $('#dk-selected-list').innerHTML = renderDKSelected();
+}
+
+function updateDKCount() {
+  const n = dkSelected.length;
+  const el = $('#dk-count'); if (el) el.textContent = n;
+  const bar = $('#dk-bar'); if (bar) { bar.style.width = Math.round(n/MAX_CT*100)+'%'; bar.className='quota-fill'+(n>=11&&n<=16?' ok':''); }
+  updateDKStatus();
+}
+
+function updateDKStatus() {
+  const n = dkSelected.length;
+  const el = $('#dk-status');
+  if (!el) return;
+  if (n<11) el.innerHTML = `<span style="color:var(--amber-600)"><i class="ti ti-info-circle"></i> Cần thêm ${11-n} cầu thủ (tối thiểu 11)</span>`;
+  else if (n<=16) el.innerHTML = `<span style="color:var(--green-600)"><i class="ti ti-check"></i> Hợp lệ · ${n} cầu thủ</span>`;
+  else el.innerHTML = `<span style="color:var(--red-600)"><i class="ti ti-x"></i> Vượt quá giới hạn</span>`;
+}
+
+function renderDKSelected() {
+  return dkSelected.map(ctId => {
+    const ct = DB.cauThu.find(c=>c.id===ctId);
+    if (!ct) return '';
+    return `<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bg);border-radius:var(--radius-md)">
+      <span style="font-size:12px;font-weight:500;color:var(--text-3);min-width:22px">${ct.soAo}</span>
+      ${posBadge(ct.viTri)}
+      <span style="font-size:13px;color:var(--text);flex:1">${ct.hoTen}</span>
+      <button class="rm-btn" onclick="removeDK(${ct.id})"><i class="ti ti-x"></i></button>
+    </div>`;
+  }).join('');
+}
+
+function luuDanhSach() {
+  if (!selectedTranId || !dkDoiId) return;
+  const filtered = danhSachThiDau.filter(d => !(d.tranId===selectedTranId && d.doiId===dkDoiId));
+  danhSachThiDau.length = 0;
+  filtered.forEach(d => danhSachThiDau.push(d));
+  let nextId = danhSachThiDau.length ? Math.max(...danhSachThiDau.map(d=>d.id))+1 : 1;
+  dkSelected.forEach(ctId => { danhSachThiDau.push({ id: nextId++, tranId: selectedTranId, doiId: dkDoiId, ctId }); });
+  closeModal('modal-dk');
+  renderDetail(selectedTranId);
+  toast('Đã lưu danh sách thi đấu');
+}
+
+// ---- TẠO TRẬN ----
+function taoDoi() {
+  const nhId = parseInt($('#new-doi-nha').value);
+  const khId = parseInt($('#new-doi-khach').value);
+  const ngay = $('#new-ngay').value;
+  const gio  = $('#new-gio').value;
+  if (nhId === khId) { toast('Hai đội không được giống nhau', 'error'); return; }
+  const id = tranDaus.length ? Math.max(...tranDaus.map(t=>t.id))+1 : 1;
+  const nha = DB.doiBong.find(d=>d.id===nhId);
+  const ngayFmt = ngay ? ngay.split('-').reverse().join('/') : '—';
+  tranDaus.push({ id, muaId:1, doiNhaId:nhId, doiKhachId:khId, ngay:ngayFmt, gio, sanId:nha?.sanId||1, trangThai:'upcoming', banNha:null, banKhach:null });
+  closeModal('modal-tran');
+  renderMatchList();
+  toast('Đã tạo trận đấu');
+}
+
+function openModal(id)  { $('#' + id).style.display = 'flex'; }
+function closeModal(id) { $('#' + id).style.display = 'none'; }
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

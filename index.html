@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giải đấu — Football Management</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar"></nav>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Giải đấu</h1>
+        <p>Quản lý các giải đấu và mùa giải</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="openModal('modal-them-giai')">
+          <i class="ti ti-plus" aria-hidden="true"></i>Tạo giải đấu
+        </button>
+      </div>
+    </div>
+
+    <div class="stats-grid" id="stats"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Danh sách giải đấu</div>
+          <div class="card-sub">Nhấn vào giải đấu để xem các mùa giải</div>
+        </div>
+        <div class="search-wrap">
+          <i class="ti ti-search" aria-hidden="true"></i>
+          <input type="text" id="search-giai" placeholder="Tìm kiếm..." oninput="filterGiai()">
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tên giải đấu</th>
+              <th>Số mùa</th>
+              <th>Trạng thái</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="giai-list"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" id="mua-giai-card" style="display:none">
+      <div class="card-header">
+        <div>
+          <div class="card-title" id="mua-giai-title">Mùa giải</div>
+          <div class="card-sub">Danh sách các mùa giải</div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-them-mua')">
+          <i class="ti ti-plus" aria-hidden="true"></i>Thêm mùa
+        </button>
+      </div>
+      <div id="mua-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal thêm giải đấu -->
+<div id="modal-them-giai" class="modal-backdrop" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Tạo giải đấu mới</span>
+      <button class="btn-icon" onclick="closeModal('modal-them-giai')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Tên giải đấu</label>
+        <input type="text" id="new-giai-ten" placeholder="VD: V.League 1">
+      </div>
+      <div class="field">
+        <label>Mô tả</label>
+        <input type="text" id="new-giai-mota" placeholder="VD: Giải VĐQG Việt Nam">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-them-giai')">Hủy</button>
+      <button class="btn btn-primary" onclick="themGiai()">Tạo giải đấu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal thêm mùa giải -->
+<div id="modal-them-mua" class="modal-backdrop" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Thêm mùa giải</span>
+      <button class="btn-icon" onclick="closeModal('modal-them-mua')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Tên mùa giải</label>
+        <input type="text" id="new-mua-ten" placeholder="VD: 2025–26">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-them-mua')">Hủy</button>
+      <button class="btn btn-primary" onclick="themMua()">Thêm</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:center;justify-content:center}
+.modal{background:var(--surface);border-radius:var(--radius-lg);width:440px;max-width:95vw;box-shadow:var(--shadow-md)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:0.5px solid var(--border)}
+.modal-title{font-size:15px;font-weight:600;color:var(--text)}
+.modal-body{padding:20px;display:flex;flex-direction:column;gap:14px}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:0.5px solid var(--border)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:500;color:var(--text-2)}
+.field input,.field select{width:100%}
+.btn-icon{background:none;border:none;cursor:pointer;color:var(--text-2);font-size:18px;display:flex;align-items:center}
+.mua-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg);border-radius:var(--radius-md)}
+.mua-row .mua-name{font-size:13px;font-weight:500;color:var(--text)}
+.mua-row .mua-meta{font-size:11px;color:var(--text-3);margin-top:2px}
+</style>
+
+<script src="js/data.js"></script>
+<script>
+let selectedGiaiId = null;
+
+function init() {
+  renderSidebar($('#sidebar'));
+  renderStats();
+  renderGiai();
+}
+
+function renderStats() {
+  const total = DB.giaiDau.length;
+  const active = DB.giaiDau.filter(g => g.trangThai === 'active').length;
+  const doiDK  = DB.dangKyDoiBong.filter(d => d.muaGiaiId === 1).length;
+  $('#stats').innerHTML = [
+    { label: 'Tổng giải đấu', value: total, sub: 'Đang quản lý' },
+    { label: 'Đang diễn ra',  value: active, sub: 'Giải hoạt động' },
+    { label: 'Đội đã đăng ký',value: doiDK, sub: 'Mùa 2024–25' },
+    { label: 'Tổng mùa giải', value: DB.muaGiai.length, sub: 'Tất cả giải' },
+  ].map(s => `
+    <div class="stat-card">
+      <div class="stat-label">${s.label}</div>
+      <div class="stat-value">${s.value}</div>
+      <div class="stat-sub">${s.sub}</div>
+    </div>`).join('');
+}
+
+function renderGiai(data = DB.giaiDau) {
+  $('#giai-list').innerHTML = data.map(g => `
+    <tr style="cursor:pointer" onclick="selectGiai(${g.id})">
+      <td>
+        <div style="font-weight:500">${g.ten}</div>
+        <div style="font-size:11px;color:var(--text-3)">${g.moTa}</div>
+      </td>
+      <td>${g.soMua} mùa</td>
+      <td>${badge(g.trangThai)}</td>
+      <td>
+        <div style="display:flex;gap:6px">
+          <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();selectGiai(${g.id})">
+            <i class="ti ti-list" aria-hidden="true"></i>Mùa giải
+          </button>
+          <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();xoaGiai(${g.id})">
+            <i class="ti ti-trash" aria-hidden="true"></i>
+          </button>
+        </div>
+      </td>
+    </tr>`).join('') || `<tr><td colspan="4"><div class="empty"><i class="ti ti-trophy-off"></i><p>Chưa có giải đấu nào</p></div></td></tr>`;
+}
+
+function selectGiai(id) {
+  selectedGiaiId = id;
+  const g = DB.giaiDau.find(x => x.id === id);
+  $('#mua-giai-title').textContent = `Mùa giải — ${g.ten}`;
+  renderMua(id);
+  $('#mua-giai-card').style.display = '';
+  $('#mua-giai-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderMua(giaiId) {
+  const muas = DB.muaGiai.filter(m => m.giaiDauId === giaiId);
+  $('#mua-list').innerHTML = muas.length ? muas.map(m => `
+    <div class="mua-row">
+      <div>
+        <div class="mua-name">Mùa ${m.ten}</div>
+        <div class="mua-meta">${m.soDoiDK} đội · ${m.soTran} trận · ${m.soTrongTai} trọng tài</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        ${badge(m.trangThai)}
+        <a href="tran-dau.html" class="btn btn-secondary btn-sm">
+          <i class="ti ti-ball-football" aria-hidden="true"></i>Trận đấu
+        </a>
+      </div>
+    </div>`).join('') :
+    `<div class="empty"><i class="ti ti-calendar-off"></i><p>Chưa có mùa giải nào</p></div>`;
+}
+
+function filterGiai() {
+  const q = $('#search-giai').value.toLowerCase();
+  renderGiai(DB.giaiDau.filter(g => g.ten.toLowerCase().includes(q) || g.moTa.toLowerCase().includes(q)));
+}
+
+function themGiai() {
+  const ten = $('#new-giai-ten').value.trim();
+  const moTa = $('#new-giai-mota').value.trim();
+  if (!ten) return;
+  const id = DB.giaiDau.length ? Math.max(...DB.giaiDau.map(g=>g.id)) + 1 : 1;
+  DB.giaiDau.push({ id, ten, moTa, soMua: 0, trangThai: 'upcoming' });
+  closeModal('modal-them-giai');
+  $('#new-giai-ten').value = '';
+  $('#new-giai-mota').value = '';
+  renderGiai();
+  renderStats();
+  toast('Đã tạo giải đấu mới');
+}
+
+function themMua() {
+  const ten = $('#new-mua-ten').value.trim();
+  if (!ten || !selectedGiaiId) return;
+  const id = DB.muaGiai.length ? Math.max(...DB.muaGiai.map(m=>m.id)) + 1 : 1;
+  DB.muaGiai.push({ id, giaiDauId: selectedGiaiId, ten, soTran: 0, soDoiDK: 0, soTrongTai: 0, trangThai: 'upcoming' });
+  const g = DB.giaiDau.find(x => x.id === selectedGiaiId);
+  if (g) g.soMua++;
+  closeModal('modal-them-mua');
+  $('#new-mua-ten').value = '';
+  renderMua(selectedGiaiId);
+  renderStats();
+  toast('Đã thêm mùa giải');
+}
+
+function xoaGiai(id) {
+  if (!confirm('Xóa giải đấu này?')) return;
+  const idx = DB.giaiDau.findIndex(g => g.id === id);
+  if (idx > -1) DB.giaiDau.splice(idx, 1);
+  if (selectedGiaiId === id) { selectedGiaiId = null; $('#mua-giai-card').style.display = 'none'; }
+  renderGiai();
+  renderStats();
+  toast('Đã xóa giải đấu');
+}
+
+function openModal(id)  { $('#' + id).style.display = 'flex'; }
+function closeModal(id) { $('#' + id).style.display = 'none'; }
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

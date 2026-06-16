@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đội bóng — Football Management</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar"></nav>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Đội bóng</h1>
+        <p>Quản lý đội bóng, cầu thủ và đăng ký mùa giải</p>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="openModal('modal-them-doi')">
+          <i class="ti ti-plus" aria-hidden="true"></i>Thêm đội
+        </button>
+      </div>
+    </div>
+
+    <div class="two-col" style="align-items:start">
+      <!-- Danh sách đội -->
+      <div class="card" style="padding:14px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div class="card-title">Danh sách đội (<span id="doi-count">0</span>)</div>
+          <div class="search-wrap" style="width:110px">
+            <i class="ti ti-search" aria-hidden="true"></i>
+            <input type="text" placeholder="Tìm..." oninput="filterDoi(this.value)" style="width:110px;padding-left:28px">
+          </div>
+        </div>
+        <div id="doi-list" style="display:flex;flex-direction:column;gap:4px"></div>
+      </div>
+
+      <!-- Chi tiết đội -->
+      <div id="doi-detail" style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px;gap:10px;text-align:center">
+          <i class="ti ti-shirt" style="font-size:36px;color:var(--gray-400)"></i>
+          <p style="font-size:13px;color:var(--text-3)">Chọn một đội để xem chi tiết</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal thêm đội -->
+<div id="modal-them-doi" class="modal-backdrop" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Thêm đội bóng</span>
+      <button class="btn-icon" onclick="closeModal('modal-them-doi')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>Tên đội</label><input type="text" id="new-doi-ten" placeholder="VD: Hà Nội FC"></div>
+      <div class="field"><label>Viết tắt (2-3 ký tự)</label><input type="text" id="new-doi-viettat" placeholder="VD: HN" maxlength="3"></div>
+      <div class="field"><label>Thành phố</label><input type="text" id="new-doi-tp" placeholder="VD: Hà Nội"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-them-doi')">Hủy</button>
+      <button class="btn btn-primary" onclick="themDoi()">Thêm đội</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal thêm cầu thủ -->
+<div id="modal-them-ct" class="modal-backdrop" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Thêm cầu thủ</span>
+      <button class="btn-icon" onclick="closeModal('modal-them-ct')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>Họ tên</label><input type="text" id="new-ct-hoten" placeholder="Nguyễn Văn A"></div>
+      <div class="field"><label>Số áo</label><input type="number" id="new-ct-soao" placeholder="10" min="1" max="99"></div>
+      <div class="field">
+        <label>Vị trí</label>
+        <select id="new-ct-vitri">
+          <option value="TM">Thủ môn</option>
+          <option value="HV">Hậu vệ</option>
+          <option value="TV">Tiền vệ</option>
+          <option value="TĐ">Tiền đạo</option>
+        </select>
+      </div>
+      <div class="field"><label>Quốc tịch</label><input type="text" id="new-ct-quoctich" value="Việt Nam"></div>
+      <div class="field"><label>Ngày sinh</label><input type="text" id="new-ct-ngaysinh" placeholder="DD/MM/YYYY"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-them-ct')">Hủy</button>
+      <button class="btn btn-primary" onclick="themCauThu()">Thêm</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:center;justify-content:center}
+.modal{background:var(--surface);border-radius:var(--radius-lg);width:440px;max-width:95vw;box-shadow:var(--shadow-md)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:0.5px solid var(--border)}
+.modal-title{font-size:15px;font-weight:600;color:var(--text)}
+.modal-body{padding:20px;display:flex;flex-direction:column;gap:14px}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:0.5px solid var(--border)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;font-weight:500;color:var(--text-2)}
+.field input,.field select{width:100%}
+.btn-icon{background:none;border:none;cursor:pointer;color:var(--text-2);font-size:18px;display:flex;align-items:center}
+.doi-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-md);cursor:pointer;border:0.5px solid transparent}
+.doi-row:hover{background:var(--bg)}
+.doi-row.active{background:var(--blue-50);border-color:var(--blue-100)}
+.info-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--border);font-size:13px}
+.info-row:last-child{border-bottom:none}
+.info-row .lbl{color:var(--text-2)}
+.reg-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--bg);border-radius:var(--radius-md)}
+.reg-item .ri-name{font-size:13px;font-weight:500;color:var(--text)}
+.reg-item .ri-sub{font-size:11px;color:var(--text-3);margin-top:2px}
+.stat-mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat-mini-box{background:var(--bg);border-radius:var(--radius-md);padding:10px 12px}
+.stat-mini-box .sl{font-size:11px;color:var(--text-3)}
+.stat-mini-box .sv{font-size:20px;font-weight:600;color:var(--text)}
+.filter-chips{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.chip{font-size:12px;padding:4px 10px;border-radius:20px;border:0.5px solid var(--border-2);background:none;cursor:pointer;color:var(--text-2)}
+.chip.on{background:var(--blue-50);color:var(--blue-600);border-color:var(--blue-100)}
+</style>
+
+<script src="js/data.js"></script>
+<script>
+const avClasses = ['av-blue','av-green','av-purple','av-red','av-amber'];
+let selectedDoiId = null;
+let filterViTri = 'all';
+let filterLoai = 'all';
+
+function init() {
+  renderSidebar($('#sidebar'));
+  renderDoiList();
+}
+
+function renderDoiList(data = DB.doiBong) {
+  $('#doi-count').textContent = data.length;
+  $('#doi-list').innerHTML = data.map(d => `
+    <div class="doi-row ${selectedDoiId === d.id ? 'active' : ''}" onclick="selectDoi(${d.id})">
+      ${avatar(d.vietTat, d.avClass)}
+      <div style="min-width:0">
+        <div style="font-size:13px;font-weight:500;color:var(--text)">${d.ten}</div>
+        <div style="font-size:11px;color:var(--text-3)">${DB.cauThu.filter(c=>c.doiId===d.id).length} cầu thủ · ${d.thanhPho}</div>
+      </div>
+    </div>`).join('') || `<div style="padding:24px;text-align:center;color:var(--text-3);font-size:13px">Không tìm thấy</div>`;
+}
+
+function filterDoi(q) {
+  const r = DB.doiBong.filter(d => d.ten.toLowerCase().includes(q.toLowerCase()) || d.thanhPho.toLowerCase().includes(q.toLowerCase()));
+  renderDoiList(r);
+}
+
+function selectDoi(id) {
+  selectedDoiId = id;
+  renderDoiList();
+  renderDoiDetail(id);
+}
+
+function renderDoiDetail(id) {
+  const d = DB.doiBong.find(x => x.id === id);
+  const san = DB.sanVanDong.find(s => s.id === d.sanId);
+  const cauThus = DB.cauThu.filter(c => c.doiId === id);
+  const muas = DB.muaGiai.filter(m => DB.dangKyDoiBong.some(dk => dk.doiId === id && dk.muaGiaiId === m.id));
+  const chuaDK = DB.muaGiai.filter(m => !DB.dangKyDoiBong.some(dk => dk.doiId === id && dk.muaGiaiId === m.id) && m.trangThai !== 'done');
+
+  $('#doi-detail').innerHTML = `
+    <div class="card" style="padding:16px 18px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+        ${avatar(d.vietTat, d.avClass, 48)}
+        <div style="flex:1">
+          <div style="font-size:16px;font-weight:600;color:var(--text)">${d.ten}</div>
+          <div style="font-size:12px;color:var(--text-2);margin-top:2px"><i class="ti ti-map-pin" style="font-size:13px;vertical-align:-2px"></i> ${d.thanhPho}</div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="xoaDoi(${d.id})"><i class="ti ti-trash" aria-hidden="true"></i></button>
+      </div>
+      <div class="stat-mini">
+        <div class="stat-mini-box"><div class="sl">Cầu thủ</div><div class="sv">${cauThus.length}</div></div>
+        <div class="stat-mini-box"><div class="sl">Mùa tham gia</div><div class="sv">${muas.length}</div></div>
+        <div class="stat-mini-box"><div class="sl">Sức chứa sân</div><div class="sv">${san ? san.sucChua.toLocaleString() : '—'}</div></div>
+      </div>
+      <div style="font-size:12px;font-weight:500;color:var(--text-2);margin-bottom:8px">Đăng ký mùa giải</div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        ${muas.map(m => {
+          const dk = DB.dangKyDoiBong.find(x => x.doiId === id && x.muaGiaiId === m.id);
+          return `<div class="reg-item"><div><div class="ri-name">${DB.giaiDau.find(g=>g.id===m.giaiDauId)?.ten} — ${m.ten}</div><div class="ri-sub"><i class="ti ti-calendar" style="font-size:11px"></i> Đăng ký: ${dk?.ngayDK || '—'}</div></div>${badge(m.trangThai)}</div>`;
+        }).join('')}
+        ${chuaDK.map(m => `
+          <div class="reg-item">
+            <div><div class="ri-name">${DB.giaiDau.find(g=>g.id===m.giaiDauId)?.ten} — ${m.ten}</div><div class="ri-sub">Chưa đăng ký</div></div>
+            <button class="btn btn-primary btn-sm" onclick="dangKy(${id},${m.id})"><i class="ti ti-plus" aria-hidden="true"></i>Đăng ký</button>
+          </div>`).join('')}
+      </div>
+    </div>
+
+    <div class="card" style="padding:16px 18px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+        <div class="card-title">Danh sách cầu thủ (${cauThus.length})</div>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-them-ct')"><i class="ti ti-plus" aria-hidden="true"></i>Thêm</button>
+      </div>
+      <div class="tabs">
+        <button class="tab ${filterViTri==='all'?'active':''}" onclick="setFilter('all')">Tất cả (${cauThus.length})</button>
+        ${['TM','HV','TV','TĐ'].map(vt => `<button class="tab ${filterViTri===vt?'active':''}" onclick="setFilter('${vt}')">${vt} (${cauThus.filter(c=>c.viTri===vt).length})</button>`).join('')}
+      </div>
+      <div class="filter-chips">
+        <button class="chip ${filterLoai==='all'?'on':''}" onclick="setLoai('all')">Tất cả</button>
+        <button class="chip ${filterLoai==='vn'?'on':''}" onclick="setLoai('vn')">Nội</button>
+        <button class="chip ${filterLoai==='ngoai'?'on':''}" onclick="setLoai('ngoai')">Ngoại</button>
+      </div>
+      <div class="table-wrap">${renderCauThuTable(cauThus)}</div>
+    </div>
+  `;
+}
+
+function renderCauThuTable(allCT) {
+  let data = allCT;
+  if (filterViTri !== 'all') data = data.filter(c => c.viTri === filterViTri);
+  if (filterLoai === 'vn') data = data.filter(c => c.quocTich === 'Việt Nam');
+  if (filterLoai === 'ngoai') data = data.filter(c => c.quocTich !== 'Việt Nam');
+  if (!data.length) return `<div class="empty"><i class="ti ti-user-off"></i><p>Không có cầu thủ</p></div>`;
+  return `<table>
+    <thead><tr><th style="width:36px">#</th><th>Họ tên</th><th>Vị trí</th><th>Quốc tịch</th><th>Ngày sinh</th><th></th></tr></thead>
+    <tbody>${data.map(c => `
+      <tr>
+        <td style="color:var(--text-2);font-weight:500">${c.soAo}</td>
+        <td style="font-weight:500">${c.hoTen}</td>
+        <td>${posBadge(c.viTri)}</td>
+        <td>${c.quocTich}</td>
+        <td style="color:var(--text-2)">${c.ngaySinh}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="xoaCauThu(${c.id})"><i class="ti ti-trash" aria-hidden="true"></i></button></td>
+      </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function setFilter(vt) { filterViTri = vt; renderDoiDetail(selectedDoiId); }
+function setLoai(l)    { filterLoai = l;   renderDoiDetail(selectedDoiId); }
+
+function dangKy(doiId, muaId) {
+  const today = new Date();
+  const ngay = `${String(today.getDate()).padStart(2,'0')}/${String(today.getMonth()+1).padStart(2,'0')}/${today.getFullYear()}`;
+  DB.dangKyDoiBong.push({ muaGiaiId: muaId, doiId, ngayDK: ngay });
+  renderDoiDetail(doiId);
+  toast('Đã đăng ký mùa giải');
+}
+
+function themDoi() {
+  const ten = $('#new-doi-ten').value.trim();
+  const vt  = $('#new-doi-viettat').value.trim().toUpperCase();
+  const tp  = $('#new-doi-tp').value.trim();
+  if (!ten || !vt) return;
+  const id = DB.doiBong.length ? Math.max(...DB.doiBong.map(d=>d.id)) + 1 : 1;
+  const avClass = avClasses[id % avClasses.length];
+  DB.doiBong.push({ id, ten, vietTat: vt, thanhPho: tp || '—', sanId: null, avClass });
+  closeModal('modal-them-doi');
+  ['new-doi-ten','new-doi-viettat','new-doi-tp'].forEach(x => $('#'+x).value = '');
+  renderDoiList();
+  toast('Đã thêm đội bóng');
+}
+
+function themCauThu() {
+  const hoTen    = $('#new-ct-hoten').value.trim();
+  const soAo     = parseInt($('#new-ct-soao').value) || 0;
+  const viTri    = $('#new-ct-vitri').value;
+  const quocTich = $('#new-ct-quoctich').value.trim() || 'Việt Nam';
+  const ngaySinh = $('#new-ct-ngaysinh').value.trim();
+  if (!hoTen || !selectedDoiId) return;
+  const id = DB.cauThu.length ? Math.max(...DB.cauThu.map(c=>c.id)) + 1 : 1;
+  DB.cauThu.push({ id, doiId: selectedDoiId, soAo, hoTen, viTri, quocTich, ngaySinh });
+  closeModal('modal-them-ct');
+  ['new-ct-hoten','new-ct-soao','new-ct-ngaysinh'].forEach(x => $('#'+x).value = '');
+  renderDoiDetail(selectedDoiId);
+  renderDoiList();
+  toast('Đã thêm cầu thủ');
+}
+
+function xoaDoi(id) {
+  if (!confirm('Xóa đội bóng này?')) return;
+  const idx = DB.doiBong.findIndex(d => d.id === id);
+  if (idx > -1) DB.doiBong.splice(idx, 1);
+  selectedDoiId = null;
+  $('#doi-detail').innerHTML = `<div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px;gap:10px;text-align:center"><i class="ti ti-shirt" style="font-size:36px;color:var(--gray-400)"></i><p style="font-size:13px;color:var(--text-3)">Chọn một đội để xem chi tiết</p></div>`;
+  renderDoiList();
+  toast('Đã xóa đội bóng');
+}
+
+function xoaCauThu(id) {
+  const idx = DB.cauThu.findIndex(c => c.id === id);
+  if (idx > -1) DB.cauThu.splice(idx, 1);
+  renderDoiDetail(selectedDoiId);
+  renderDoiList();
+  toast('Đã xóa cầu thủ');
+}
+
+function openModal(id)  { $('#' + id).style.display = 'flex'; }
+function closeModal(id) { $('#' + id).style.display = 'none'; }
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
