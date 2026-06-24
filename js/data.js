@@ -1,126 +1,161 @@
 /* ============================================
-   DATA STORE — mock data dùng chung toàn app
+   HOSPITAL MANAGEMENT — Shared Data & Utils
    ============================================ */
 
 const DB = {
-  giaiDau: [
-    { id: 1, ten: 'V.League 1', moTa: 'Giải VĐQG Việt Nam', soMua: 12, trangThai: 'active' },
-    { id: 2, ten: 'V.League 2', moTa: 'Hạng nhất Quốc gia', soMua: 8,  trangThai: 'active' },
-    { id: 3, ten: 'Cúp Quốc gia', moTa: 'Vòng loại', soMua: 5, trangThai: 'upcoming' },
-    { id: 4, ten: 'U23 Quốc gia', moTa: 'Giải trẻ', soMua: 3, trangThai: 'done' },
+  benhVien: { id: 1, ten: 'Bệnh viện Đa khoa Trung ương', diaChi: 'Hà Nội' },
+
+  khoa: [
+    { id: 1, ten: 'Nội tổng hợp',  moTa: 'Khám và điều trị bệnh nội khoa' },
+    { id: 2, ten: 'Ngoại tổng hợp', moTa: 'Phẫu thuật và điều trị ngoại khoa' },
+    { id: 3, ten: 'Tim mạch',       moTa: 'Chuyên khoa tim mạch' },
+    { id: 4, ten: 'Thần kinh',      moTa: 'Chuyên khoa thần kinh' },
+    { id: 5, ten: 'Nhi khoa',       moTa: 'Chăm sóc trẻ em' },
   ],
-  muaGiai: [
-    { id: 1, giaiDauId: 1, ten: '2024–25', soTran: 26,  soDoiDK: 14, soTrongTai: 8,  trangThai: 'active' },
-    { id: 2, giaiDauId: 1, ten: '2023–24', soTran: 182, soDoiDK: 14, soTrongTai: 12, trangThai: 'done' },
-    { id: 3, giaiDauId: 1, ten: '2022–23', soTran: 182, soDoiDK: 14, soTrongTai: 10, trangThai: 'done' },
-    { id: 4, giaiDauId: 2, ten: '2024–25', soTran: 20,  soDoiDK: 12, soTrongTai: 6,  trangThai: 'active' },
-    { id: 5, giaiDauId: 3, ten: '2024',    soTran: 16,  soDoiDK: 8,  soTrongTai: 4,  trangThai: 'upcoming' },
+
+  bacSi: [
+    { id: 1, khoaId: 1, hoTen: 'BS. Nguyễn Văn An',   chuyenKhoa: 'Nội tổng hợp', avClass: 'av-teal'   },
+    { id: 2, khoaId: 1, hoTen: 'BS. Trần Thị Bình',   chuyenKhoa: 'Nội tiết',     avClass: 'av-blue'   },
+    { id: 3, khoaId: 2, hoTen: 'BS. Lê Hoàng Cường',  chuyenKhoa: 'Phẫu thuật',   avClass: 'av-purple' },
+    { id: 4, khoaId: 3, hoTen: 'BS. Phạm Minh Đức',   chuyenKhoa: 'Tim mạch',     avClass: 'av-coral'  },
+    { id: 5, khoaId: 4, hoTen: 'BS. Hoàng Thị Lan',   chuyenKhoa: 'Thần kinh',    avClass: 'av-amber'  },
   ],
-  doiBong: [
-    { id: 1, ten: 'Hà Nội FC',    vietTat: 'HN', thanhPho: 'Hà Nội',    sanId: 1, avClass: 'av-blue'   },
-    { id: 2, ten: 'TP.HCM FC',    vietTat: 'SG', thanhPho: 'TP.HCM',    sanId: 2, avClass: 'av-green'  },
-    { id: 3, ten: 'Hải Phòng FC', vietTat: 'HP', thanhPho: 'Hải Phòng', sanId: 3, avClass: 'av-purple' },
-    { id: 4, ten: 'Bình Định FC', vietTat: 'BĐ', thanhPho: 'Bình Định', sanId: 4, avClass: 'av-red'    },
-    { id: 5, ten: 'Đà Nẵng FC',   vietTat: 'ĐN', thanhPho: 'Đà Nẵng',   sanId: 5, avClass: 'av-amber'  },
+
+  yTa: [
+    { id: 1, khoaId: 1, hoTen: 'YT. Nguyễn Thị Mai',  avClass: 'av-teal'   },
+    { id: 2, khoaId: 1, hoTen: 'YT. Lê Văn Phúc',     avClass: 'av-blue'   },
+    { id: 3, khoaId: 2, hoTen: 'YT. Trần Thị Quỳnh',  avClass: 'av-purple' },
+    { id: 4, khoaId: 3, hoTen: 'YT. Phạm Thị Hoa',    avClass: 'av-coral'  },
   ],
-  sanVanDong: [
-    { id: 1, ten: 'Sân Hàng Đẫy',    diaChi: 'Hà Nội',    sucChua: 22500 },
-    { id: 2, ten: 'Sân Thống Nhất',   diachi: 'TP.HCM',    sucChua: 15000 },
-    { id: 3, ten: 'Sân Lạch Tray',    diaChia: 'Hải Phòng', sucChua: 30000 },
-    { id: 4, ten: 'Sân Quy Nhơn',     diaChia: 'Bình Định', sucChua: 20000 },
-    { id: 5, ten: 'Sân Chi Lăng',     diaChia: 'Đà Nẵng',   sucChua: 18000 },
+
+  benhNhan: [
+    { id: 1, hoTen: 'Nguyễn Minh Khoa',  ngaySinh: '15/03/1985', sdt: '0912345678', avClass: 'av-blue'   },
+    { id: 2, hoTen: 'Trần Thị Lan Anh',  ngaySinh: '22/07/1990', sdt: '0987654321', avClass: 'av-teal'   },
+    { id: 3, hoTen: 'Lê Quốc Hùng',      ngaySinh: '10/11/1978', sdt: '0934567890', avClass: 'av-purple' },
+    { id: 4, hoTen: 'Phạm Thu Hương',    ngaySinh: '05/02/2000', sdt: '0965432109', avClass: 'av-coral'  },
+    { id: 5, hoTen: 'Đỗ Văn Thắng',      ngaySinh: '18/09/1965', sdt: '0978901234', avClass: 'av-amber'  },
   ],
-  cauThu: [
-    { id: 1,  doiId: 1, soAo: 10, hoTen: 'Nguyễn Văn Quyết',   viTri: 'TV', quocTich: 'Việt Nam', ngaySinh: '12/04/1989' },
-    { id: 2,  doiId: 1, soAo: 9,  hoTen: 'Vũ Minh Tuấn',       viTri: 'TĐ', quocTich: 'Việt Nam', ngaySinh: '03/07/1995' },
-    { id: 3,  doiId: 1, soAo: 1,  hoTen: 'Nguyễn Văn Toản',    viTri: 'TM', quocTich: 'Việt Nam', ngaySinh: '15/09/1998' },
-    { id: 4,  doiId: 1, soAo: 5,  hoTen: 'Thái Quý',           viTri: 'HV', quocTich: 'Việt Nam', ngaySinh: '20/02/1997' },
-    { id: 5,  doiId: 1, soAo: 88, hoTen: 'Rimario Gordon',      viTri: 'TĐ', quocTich: 'Jamaica',  ngaySinh: '05/11/1998' },
-    { id: 6,  doiId: 1, soAo: 3,  hoTen: 'Đỗ Duy Mạnh',        viTri: 'HV', quocTich: 'Việt Nam', ngaySinh: '11/01/1996' },
-    { id: 7,  doiId: 1, soAo: 7,  hoTen: 'Hoàng Vũ Samson',    viTri: 'TV', quocTich: 'Cameroon', ngaySinh: '02/03/1988' },
-    { id: 8,  doiId: 1, soAo: 14, hoTen: 'Bùi Hoàng Việt Anh', viTri: 'HV', quocTich: 'Việt Nam', ngaySinh: '22/06/2001' },
-    { id: 9,  doiId: 1, soAo: 22, hoTen: 'Phí Minh Long',      viTri: 'TM', quocTich: 'Việt Nam', ngaySinh: '24/09/2001' },
-    { id: 10, doiId: 1, soAo: 11, hoTen: 'Đỗ Văn Thuận',       viTri: 'TĐ', quocTich: 'Việt Nam', ngaySinh: '08/07/1997' },
-    { id: 11, doiId: 2, soAo: 9,  hoTen: 'Nguyễn Công Phượng', viTri: 'TĐ', quocTich: 'Việt Nam', ngaySinh: '21/01/1995' },
-    { id: 12, doiId: 2, soAo: 1,  hoTen: 'Bùi Tấn Trường',     viTri: 'TM', quocTich: 'Việt Nam', ngaySinh: '17/04/1985' },
-    { id: 13, doiId: 3, soAo: 8,  hoTen: 'Hoàng Đức',          viTri: 'TV', quocTich: 'Việt Nam', ngaySinh: '04/09/1998' },
-    { id: 14, doiId: 3, soAo: 7,  hoTen: 'Trần Minh Vương',    viTri: 'TV', quocTich: 'Việt Nam', ngaySinh: '22/01/1997' },
+
+  caTruc: [
+    { id: 1, bacSiId: 1, batDau: '08:00 16/06/2024', ketThuc: '16:00 16/06/2024', phongKham: 'P.101' },
+    { id: 2, bacSiId: 2, batDau: '08:00 16/06/2024', ketThuc: '16:00 16/06/2024', phongKham: 'P.102' },
+    { id: 3, bacSiId: 3, batDau: '13:00 16/06/2024', ketThuc: '21:00 16/06/2024', phongKham: 'P.201' },
+    { id: 4, bacSiId: 4, batDau: '08:00 17/06/2024', ketThuc: '16:00 17/06/2024', phongKham: 'P.301' },
+    { id: 5, bacSiId: 1, batDau: '08:00 17/06/2024', ketThuc: '16:00 17/06/2024', phongKham: 'P.101' },
   ],
-  dangKyDoiBong: [
-    { muaGiaiId: 1, doiId: 1, ngayDK: '12/01/2024' },
-    { muaGiaiId: 1, doiId: 2, ngayDK: '13/01/2024' },
-    { muaGiaiId: 1, doiId: 3, ngayDK: '14/01/2024' },
-    { muaGiaiId: 1, doiId: 4, ngayDK: '15/01/2024' },
-    { muaGiaiId: 1, doiId: 5, ngayDK: '16/01/2024' },
+
+  khamBenh: [
+    { id: 1, benhNhanId: 1, caTrucId: 1, thoiGian: '09:30 16/06/2024', chuanDoan: 'Viêm dạ dày cấp', ghiChu: 'Bệnh nhân đau bụng vùng thượng vị', trangThai: 'done' },
+    { id: 2, benhNhanId: 2, caTrucId: 2, thoiGian: '10:15 16/06/2024', chuanDoan: 'Tiểu đường type 2', ghiChu: 'Theo dõi đường huyết', trangThai: 'done' },
+    { id: 3, benhNhanId: 3, caTrucId: 3, thoiGian: '14:00 16/06/2024', chuanDoan: 'Đang khám', ghiChu: '', trangThai: 'active' },
+    { id: 4, benhNhanId: 4, caTrucId: 1, thoiGian: '11:00 16/06/2024', chuanDoan: 'Cảm cúm thông thường', ghiChu: '', trangThai: 'done' },
   ],
-  trangThai: {
-    active:   { label: 'Đang diễn ra', cls: 'badge-success' },
-    upcoming: { label: 'Chuẩn bị',     cls: 'badge-info'    },
-    done:     { label: 'Kết thúc',     cls: 'badge-warn'    },
-    live:     { label: 'Đang diễn ra', cls: 'badge-danger'  },
-  },
-  viTriMap: {
-    TM: { label: 'Thủ môn', cls: 'pos-gk' },
-    HV: { label: 'Hậu vệ',  cls: 'pos-df' },
-    TV: { label: 'Tiền vệ', cls: 'pos-mf' },
-    TĐ: { label: 'Tiền đạo',cls: 'pos-fw' },
-  },
+
+  xetNghiem: [
+    { id: 1, khamBenhId: 1, caTrucThucHienId: 2, tenXN: 'Nội soi dạ dày', ketQua: 'Viêm niêm mạc dạ dày độ 2', thoiGian: '10:30 16/06/2024' },
+    { id: 2, khamBenhId: 2, caTrucThucHienId: 2, tenXN: 'Xét nghiệm đường huyết', ketQua: 'HbA1c: 8.5%', thoiGian: '11:00 16/06/2024' },
+    { id: 3, khamBenhId: 1, caTrucThucHienId: 1, tenXN: 'Tổng phân tích máu', ketQua: 'Trong giới hạn bình thường', thoiGian: '10:00 16/06/2024' },
+  ],
+
+  donThuoc: [
+    { id: 1, khamBenhId: 1, ngayKe: '16/06/2024' },
+    { id: 2, khamBenhId: 2, ngayKe: '16/06/2024' },
+    { id: 3, khamBenhId: 4, ngayKe: '16/06/2024' },
+  ],
+
+  thuoc: [
+    { id: 1, ten: 'Omeprazole 20mg',  donVi: 'Viên', moTa: 'Thuốc dạ dày' },
+    { id: 2, ten: 'Metformin 500mg',  donVi: 'Viên', moTa: 'Thuốc tiểu đường' },
+    { id: 3, ten: 'Paracetamol 500mg',donVi: 'Viên', moTa: 'Giảm đau, hạ sốt' },
+    { id: 4, ten: 'Amoxicillin 500mg',donVi: 'Viên', moTa: 'Kháng sinh' },
+    { id: 5, ten: 'Vitamin C 1000mg', donVi: 'Viên', moTa: 'Tăng đề kháng' },
+  ],
+
+  thuocTrongDon: [
+    { donThuocId: 1, thuocId: 1, soLuong: 30, tanSuat: '1 viên sáng, 1 viên tối', ghiChu: 'Uống trước ăn 30 phút' },
+    { donThuocId: 1, thuocId: 3, soLuong: 10, tanSuat: '1 viên khi đau', ghiChu: 'Không quá 4 viên/ngày' },
+    { donThuocId: 2, thuocId: 2, soLuong: 60, tanSuat: '1 viên sáng + chiều', ghiChu: 'Uống sau ăn' },
+    { donThuocId: 3, thuocId: 3, soLuong: 15, tanSuat: '1 viên × 3 lần/ngày', ghiChu: '' },
+    { donThuocId: 3, thuocId: 4, soLuong: 21, tanSuat: '1 viên × 3 lần/ngày', ghiChu: 'Uống hết liệu trình' },
+  ],
+
+  giuongBenh: [
+    { id: 1, khoaId: 1, maGiuong: 'N101', trangThai: 'occupied' },
+    { id: 2, khoaId: 1, maGiuong: 'N102', trangThai: 'free' },
+    { id: 3, khoaId: 2, maGiuong: 'NG201', trangThai: 'free' },
+    { id: 4, khoaId: 3, maGiuong: 'TM301', trangThai: 'occupied' },
+    { id: 5, khoaId: 1, maGiuong: 'N103', trangThai: 'free' },
+  ],
+
+  nhapVien: [
+    { id: 1, khamBenhId: 1, giuongId: 1, ngayNhap: '16/06/2024', ngayXuat: null, lyDo: 'Viêm dạ dày nặng, cần điều trị nội trú' },
+  ],
+
+  chamSoc: [
+    { nhapVienId: 1, yTaId: 1, thoiGianBatDau: '08:00 17/06/2024', ghiChu: 'Theo dõi sinh hiệu, phụ truyền dịch' },
+    { nhapVienId: 1, yTaId: 2, thoiGianBatDau: '20:00 16/06/2024', ghiChu: 'Ca trực đêm, theo dõi đau bụng' },
+  ],
 };
 
 /* ============================================
-   UTILS
+   UTILITIES
    ============================================ */
 const $ = (sel, ctx = document) => ctx.querySelector(sel);
 const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 
-function badge(trangThai) {
-  const t = DB.trangThai[trangThai] || { label: trangThai, cls: 'badge-gray' };
-  return `<span class="badge ${t.cls}">${t.label}</span>`;
+function avatar(initials, avClass, size = 36) {
+  return `<div class="avatar ${avClass}" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.33)}px">${initials}</div>`;
 }
 
-function posBadge(vt) {
-  const v = DB.viTriMap[vt] || { label: vt, cls: '' };
-  return `<span class="pos ${v.cls}">${vt}</span>`;
+function initials(hoTen) {
+  const parts = hoTen.replace(/^(BS\.|YT\.)\s*/, '').trim().split(' ');
+  return parts.length >= 2 ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase() : parts[0].slice(0,2).toUpperCase();
 }
 
-function avatar(vietTat, avClass, size = 36) {
-  return `<div class="avatar ${avClass}" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.33)}px">${vietTat}</div>`;
-}
-
-function setActiveNav() {
-  const page = location.pathname.split('/').pop() || 'index.html';
-  $$('.nav-item[data-page]').forEach(el => {
-    el.classList.toggle('active', el.dataset.page === page);
-  });
+function badge(text, cls = 'badge-gray') {
+  return `<span class="badge ${cls}">${text}</span>`;
 }
 
 function renderSidebar(container) {
+  const page = location.pathname.split('/').pop() || 'index.html';
   const nav = [
-    { page: 'index.html',      icon: 'ti-trophy',          label: 'Giải đấu'   },
-    { page: 'doi-bong.html',   icon: 'ti-shirt',           label: 'Đội bóng'   },
-    { page: 'tran-dau.html',   icon: 'ti-ball-football',   label: 'Trận đấu'   },
-    { page: 'trong-tai.html',  icon: 'ti-whistle',         label: 'Trọng tài'  },
-    { page: 'san-van-dong.html',icon: 'ti-building-stadium',label: 'Sân vận động'},
+    { section: 'Tổng quan' },
+    { page: 'index.html',      icon: 'ti-layout-dashboard', label: 'Dashboard'    },
+    { section: 'Nhân sự' },
+    { page: 'bac-si.html',     icon: 'ti-stethoscope',      label: 'Bác sĩ'       },
+    { page: 'y-ta.html',       icon: 'ti-nurse',            label: 'Y tá'         },
+    { section: 'Bệnh nhân' },
+    { page: 'benh-nhan.html',  icon: 'ti-user-heart',       label: 'Bệnh nhân'    },
+    { page: 'kham-benh.html',  icon: 'ti-clipboard-heart',  label: 'Khám bệnh'    },
+    { page: 'nhap-vien.html',  icon: 'ti-bed',              label: 'Nhập viện'    },
+    { section: 'Quản lý' },
+    { page: 'thuoc.html',      icon: 'ti-pill',             label: 'Thuốc'        },
+    { page: 'ca-truc.html',    icon: 'ti-calendar-time',    label: 'Ca trực'      },
   ];
   container.innerHTML = `
     <div class="sidebar-logo">
-      <i class="ti ti-ball-football" aria-hidden="true"></i>
-      <span>FootballMS</span>
+      <i class="ti ti-heart-rate-monitor" aria-hidden="true"></i>
+      <span>HospitalMS</span>
     </div>
-    ${nav.map(n => `
-      <a class="nav-item" href="${n.page}" data-page="${n.page}">
-        <i class="ti ${n.icon}" aria-hidden="true"></i>
-        <span>${n.label}</span>
-      </a>`).join('')}
+    ${nav.map(n => n.section
+      ? `<div class="nav-section">${n.section}</div>`
+      : `<a class="nav-item ${n.page === page ? 'active' : ''}" href="${n.page}" data-page="${n.page}">
+           <i class="ti ${n.icon}" aria-hidden="true"></i><span>${n.label}</span>
+         </a>`
+    ).join('')}
   `;
-  setActiveNav();
 }
 
-// Toast notification
+function openModal(id)  { const el = document.getElementById(id); if(el) el.style.display='flex'; }
+function closeModal(id) { const el = document.getElementById(id); if(el) el.style.display='none'; }
+
 function toast(msg, type = 'success') {
   const t = document.createElement('div');
-  t.style.cssText = `position:fixed;bottom:24px;right:24px;z-index:999;background:${type==='success'?'#185FA5':'#A32D2D'};color:#fff;font-size:13px;padding:10px 16px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.15);transition:opacity .3s`;
+  const bg = type === 'success' ? '#0F6E56' : '#A32D2D';
+  t.style.cssText = `position:fixed;bottom:24px;right:24px;z-index:9999;background:${bg};color:#fff;font-size:13px;padding:10px 16px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.15);transition:opacity .3s;font-family:'Inter',sans-serif`;
   t.textContent = msg;
   document.body.appendChild(t);
-  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2200);
+  setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 300); }, 2400);
 }
+
+function nextId(arr) { return arr.length ? Math.max(...arr.map(x => x.id)) + 1 : 1; }

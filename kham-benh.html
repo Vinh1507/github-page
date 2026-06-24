@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Khám bệnh — HospitalMS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left"><h1>Khám bệnh</h1><p>Quản lý lịch khám, xét nghiệm, đơn thuốc và nhập viện</p></div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="openModal('modal-kham')"><i class="ti ti-plus"></i>Tạo lịch khám</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start">
+      <div class="card" style="padding:14px">
+        <div style="font-size:13px;font-weight:600;margin-bottom:12px">Danh sách ca khám</div>
+        <div class="search-wrap" style="margin-bottom:10px">
+          <i class="ti ti-search"></i>
+          <input type="text" placeholder="Tìm bệnh nhân..." oninput="filterKham(this.value)">
+        </div>
+        <div id="kham-list" style="display:flex;flex-direction:column;gap:4px"></div>
+      </div>
+
+      <div id="kham-detail">
+        <div class="card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px;gap:12px;text-align:center">
+          <i class="ti ti-clipboard-heart" style="font-size:40px;color:var(--text-3)"></i>
+          <p style="font-size:13px;color:var(--text-3)">Chọn một ca khám để xem chi tiết</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal tạo lịch khám -->
+<div id="modal-kham" class="modal-backdrop" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Tạo lịch khám</span><button class="btn-icon" onclick="closeModal('modal-kham')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div class="field"><label>Bệnh nhân</label><select id="mk-bn"></select></div>
+      <div class="field"><label>Ca trực (bác sĩ phụ trách)</label><select id="mk-catruc"></select></div>
+      <div class="field"><label>Thời gian</label><input type="datetime-local" id="mk-tg"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-kham')">Hủy</button>
+      <button class="btn btn-primary" onclick="taoKhamBenh()"><i class="ti ti-check"></i>Tạo lịch</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal xét nghiệm -->
+<div id="modal-xn" class="modal-backdrop" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Thêm xét nghiệm</span><button class="btn-icon" onclick="closeModal('modal-xn')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div class="field"><label>Tên xét nghiệm</label><input type="text" id="xn-ten" placeholder="VD: Tổng phân tích máu"></div>
+      <div class="field"><label>Bác sĩ thực hiện (ca trực)</label><select id="xn-catruc"></select></div>
+      <div class="field"><label>Kết quả</label><textarea id="xn-kq" rows="3" placeholder="Nhập kết quả xét nghiệm..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-xn')">Hủy</button>
+      <button class="btn btn-primary" onclick="luuXN()"><i class="ti ti-check"></i>Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal đơn thuốc -->
+<div id="modal-don" class="modal-backdrop" style="display:none">
+  <div class="modal modal-lg">
+    <div class="modal-header"><span class="modal-title">Kê đơn thuốc</span><button class="btn-icon" onclick="closeModal('modal-don')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:var(--text-3);margin-bottom:4px">Chọn thuốc và nhập liều dùng</div>
+      <div id="don-thuoc-form" style="display:flex;flex-direction:column;gap:10px"></div>
+      <button class="btn btn-secondary btn-sm" onclick="themDong()" style="align-self:flex-start;margin-top:4px"><i class="ti ti-plus"></i>Thêm thuốc</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-don')">Hủy</button>
+      <button class="btn btn-primary" onclick="luuDon()"><i class="ti ti-check"></i>Lưu đơn thuốc</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal nhập viện -->
+<div id="modal-nv" class="modal-backdrop" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Chỉ định nhập viện</span><button class="btn-icon" onclick="closeModal('modal-nv')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div class="field"><label>Giường bệnh</label><select id="nv-giuong"></select></div>
+      <div class="field"><label>Lý do nhập viện</label><textarea id="nv-lydo" rows="3" placeholder="Mô tả lý do..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-nv')">Hủy</button>
+      <button class="btn btn-primary" onclick="luuNhapVien()"><i class="ti ti-check"></i>Xác nhận nhập viện</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.kham-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius-md);cursor:pointer;border:0.5px solid transparent}
+.kham-row:hover{background:var(--bg)}
+.kham-row.active{background:var(--teal-50);border-color:#9FE1CB}
+.section-sep{font-size:11px;font-weight:600;color:var(--text-3);text-transform:uppercase;letter-spacing:.05em;margin:14px 0 8px;padding-bottom:6px;border-bottom:0.5px solid var(--border)}
+.xn-row{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--bg);border-radius:var(--radius-md)}
+.thuoc-row-form{display:grid;grid-template-columns:1.5fr 1fr 1.5fr auto;gap:8px;align-items:end}
+</style>
+
+<script src="js/data.js"></script>
+<script>
+let selKhamId = null;
+
+function init() {
+  renderSidebar($('#sidebar'));
+  populateSelects();
+  renderKhamList();
+}
+
+function populateSelects() {
+  const bnOpts = DB.benhNhan.map(b=>`<option value="${b.id}">${b.hoTen}</option>`).join('');
+  const ctOpts = DB.caTruc.map(ct=>{
+    const bs = DB.bacSi.find(b=>b.id===ct.bacSiId);
+    return `<option value="${ct.id}">${bs?.hoTen} · ${ct.phongKham} (${ct.batDau.split(' ')[0]}–${ct.ketThuc.split(' ')[0]})</option>`;
+  }).join('');
+  $('#mk-bn').innerHTML = bnOpts;
+  $('#mk-catruc').innerHTML = ctOpts;
+  $('#xn-catruc').innerHTML = ctOpts;
+  const giuongOpts = DB.giuongBenh.filter(g=>g.trangThai==='free').map(g=>{
+    const k = DB.khoa.find(kh=>kh.id===g.khoaId);
+    return `<option value="${g.id}">Giường ${g.maGiuong} — Khoa ${k?.ten}</option>`;
+  }).join('');
+  $('#nv-giuong').innerHTML = giuongOpts || '<option value="">Không có giường trống</option>';
+}
+
+function renderKhamList(data = DB.khamBenh) {
+  $('#kham-list').innerHTML = data.map(k=>{
+    const bn = DB.benhNhan.find(b=>b.id===k.benhNhanId);
+    const ct = DB.caTruc.find(c=>c.id===k.caTrucId);
+    const bs = DB.bacSi.find(b=>b.id===ct?.bacSiId);
+    const cls = k.trangThai==='active'?'badge-info':'badge-teal';
+    const txt = k.trangThai==='active'?'Đang khám':'Hoàn thành';
+    return `<div class="kham-row ${selKhamId===k.id?'active':''}" onclick="selectKham(${k.id})">
+      ${avatar(initials(bn?.hoTen||''), bn?.avClass||'av-teal')}
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:500;color:var(--text)">${bn?.hoTen}</div>
+        <div style="font-size:11px;color:var(--text-3)">${bs?.hoTen?.replace('BS.','').trim()} · ${k.thoiGian.split(' ')[0]}</div>
+      </div>
+      ${badge(txt,cls)}
+    </div>`;
+  }).join('') || `<div class="empty" style="padding:20px"><i class="ti ti-clipboard-off"></i><p>Không có ca khám</p></div>`;
+}
+
+function filterKham(q) {
+  const r = DB.khamBenh.filter(k=>{
+    const bn = DB.benhNhan.find(b=>b.id===k.benhNhanId);
+    return bn?.hoTen.toLowerCase().includes(q.toLowerCase());
+  });
+  renderKhamList(r);
+}
+
+function selectKham(id) {
+  selKhamId = id; renderKhamList(); renderDetail(id);
+}
+
+function renderDetail(id) {
+  const k = DB.khamBenh.find(x=>x.id===id);
+  const bn = DB.benhNhan.find(b=>b.id===k.benhNhanId);
+  const ct = DB.caTruc.find(c=>c.id===k.caTrucId);
+  const bs = DB.bacSi.find(b=>b.id===ct?.bacSiId);
+  const xns = DB.xetNghiem.filter(x=>x.khamBenhId===id);
+  const don = DB.donThuoc.find(d=>d.khamBenhId===id);
+  const thuocsDon = don ? DB.thuocTrongDon.filter(t=>t.donThuocId===don.id) : [];
+  const nv = DB.nhapVien.find(n=>n.khamBenhId===id);
+  const giuong = nv ? DB.giuongBenh.find(g=>g.id===nv.giuongId) : null;
+
+  $('#kham-detail').innerHTML = `
+    <div class="card" style="padding:18px 20px">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px">
+        <div style="display:flex;align-items:center;gap:12px">
+          ${avatar(initials(bn?.hoTen||''), bn?.avClass||'av-teal', 46)}
+          <div>
+            <div style="font-size:16px;font-weight:600">${bn?.hoTen}</div>
+            <div style="font-size:12px;color:var(--text-2);margin-top:2px">SĐT: ${bn?.sdt} · Sinh: ${bn?.ngaySinh}</div>
+          </div>
+        </div>
+        ${badge(k.trangThai==='active'?'Đang khám':'Hoàn thành', k.trangThai==='active'?'badge-info':'badge-teal')}
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px">
+        <div style="background:var(--bg);border-radius:var(--radius-md);padding:10px 12px">
+          <div style="font-size:11px;color:var(--text-3);margin-bottom:4px">Bác sĩ khám</div>
+          <div style="font-size:13px;font-weight:500">${bs?.hoTen}</div>
+          <div style="font-size:11px;color:var(--text-3)">${ct?.phongKham} · Ca: ${ct?.batDau.split(' ')[0]}–${ct?.ketThuc.split(' ')[0]}</div>
+        </div>
+        <div style="background:var(--bg);border-radius:var(--radius-md);padding:10px 12px">
+          <div style="font-size:11px;color:var(--text-3);margin-bottom:4px">Thời gian</div>
+          <div style="font-size:13px;font-weight:500">${k.thoiGian}</div>
+          <div style="font-size:11px;color:var(--text-3)">${k.chuanDoan || 'Chưa có chuẩn đoán'}</div>
+        </div>
+      </div>
+
+      ${k.ghiChu ? `<div style="background:var(--blue-50);border-radius:var(--radius-md);padding:10px 12px;font-size:13px;color:var(--blue-800);margin-bottom:16px"><i class="ti ti-notes" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>${k.ghiChu}</div>` : ''}
+
+      <!-- Xét nghiệm -->
+      <div class="section-sep">Xét nghiệm (${xns.length})</div>
+      <div style="display:flex;flex-direction:column;gap:6px" id="xn-list">
+        ${xns.map(x=>{
+          const ctXN = DB.caTruc.find(c=>c.id===x.caTrucThucHienId);
+          const bsXN = DB.bacSi.find(b=>b.id===ctXN?.bacSiId);
+          return `<div class="xn-row">
+            <i class="ti ti-microscope" style="font-size:18px;color:var(--purple-600);margin-top:1px;flex-shrink:0"></i>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:500">${x.tenXN}</div>
+              <div style="font-size:11px;color:var(--text-3);margin-top:2px">Thực hiện bởi: ${bsXN?.hoTen} · ${x.thoiGian}</div>
+              ${x.ketQua ? `<div style="font-size:12px;color:var(--text-2);margin-top:4px;padding:6px 8px;background:var(--surface);border-radius:var(--radius-sm);border:0.5px solid var(--border)">${x.ketQua}</div>` : ''}
+            </div>
+          </div>`;
+        }).join('') || '<p style="font-size:13px;color:var(--text-3)">Chưa có xét nghiệm</p>'}
+      </div>
+      <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="openModal('modal-xn')"><i class="ti ti-plus"></i>Thêm xét nghiệm</button>
+
+      <!-- Đơn thuốc -->
+      <div class="section-sep">Đơn thuốc</div>
+      ${don ? `<div style="display:flex;flex-direction:column;gap:6px">
+        ${thuocsDon.map(td=>{
+          const th = DB.thuoc.find(t=>t.id===td.thuocId);
+          return `<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;background:var(--green-50);border-radius:var(--radius-md)">
+            <i class="ti ti-pill" style="font-size:18px;color:var(--green-600);flex-shrink:0;margin-top:1px"></i>
+            <div>
+              <div style="font-size:13px;font-weight:500;color:var(--green-600)">${th?.ten}</div>
+              <div style="font-size:12px;color:var(--text-2)">${td.tanSuat} · SL: ${td.soLuong} ${th?.donVi}</div>
+              ${td.ghiChu ? `<div style="font-size:11px;color:var(--text-3);margin-top:2px">${td.ghiChu}</div>` : ''}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>` : '<p style="font-size:13px;color:var(--text-3)">Chưa có đơn thuốc</p>'}
+      ${!don ? `<button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="openDonThuoc()"><i class="ti ti-prescription"></i>Kê đơn thuốc</button>` : ''}
+
+      <!-- Nhập viện -->
+      <div class="section-sep">Nhập viện</div>
+      ${nv ? `<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--amber-50);border-radius:var(--radius-md)">
+        <i class="ti ti-bed" style="font-size:22px;color:var(--amber-600)"></i>
+        <div>
+          <div style="font-size:13px;font-weight:500;color:var(--amber-600)">Đang nhập viện — Giường ${giuong?.maGiuong}</div>
+          <div style="font-size:12px;color:var(--text-2)">Nhập: ${nv.ngayNhap} · ${nv.lyDo}</div>
+        </div>
+      </div>` : `<div style="display:flex;align-items:center;gap:10px">
+        <p style="font-size:13px;color:var(--text-3)">Bệnh nhân chưa nhập viện</p>
+        <button class="btn btn-secondary btn-sm" onclick="populateNV();openModal('modal-nv')"><i class="ti ti-bed"></i>Chỉ định nhập viện</button>
+      </div>`}
+    </div>
+  `;
+}
+
+function taoKhamBenh() {
+  const bnId = parseInt($('#mk-bn').value);
+  const ctId = parseInt($('#mk-catruc').value);
+  const tg   = $('#mk-tg').value;
+  if (!bnId || !ctId) return;
+  const tgFmt = tg ? new Date(tg).toLocaleTimeString('vi',{hour:'2-digit',minute:'2-digit'})+' '+new Date(tg).toLocaleDateString('vi') : new Date().toLocaleString('vi');
+  const id = nextId(DB.khamBenh);
+  DB.khamBenh.push({ id, benhNhanId:bnId, caTrucId:ctId, thoiGian:tgFmt, chuanDoan:'Đang khám', ghiChu:'', trangThai:'active' });
+  closeModal('modal-kham');
+  renderKhamList();
+  toast('Đã tạo lịch khám');
+}
+
+function luuXN() {
+  if (!selKhamId) return;
+  const ten  = $('#xn-ten').value.trim();
+  const ctId = parseInt($('#xn-catruc').value);
+  const kq   = $('#xn-kq').value.trim();
+  if (!ten) return;
+  const id = nextId(DB.xetNghiem);
+  DB.xetNghiem.push({ id, khamBenhId:selKhamId, caTrucThucHienId:ctId, tenXN:ten, ketQua:kq, thoiGian:new Date().toLocaleString('vi') });
+  $('#xn-ten').value=''; $('#xn-kq').value='';
+  closeModal('modal-xn');
+  renderDetail(selKhamId);
+  toast('Đã thêm xét nghiệm');
+}
+
+function openDonThuoc() {
+  donRows = [{ thuocId: DB.thuoc[0].id, soLuong: 10, tanSuat: '1 viên sáng + tối', ghiChu: '' }];
+  renderDonForm();
+  openModal('modal-don');
+}
+
+let donRows = [];
+function renderDonForm() {
+  const thuocOpts = DB.thuoc.map(t=>`<option value="${t.id}">${t.ten}</option>`).join('');
+  $('#don-thuoc-form').innerHTML = donRows.map((r,i)=>`
+    <div class="thuoc-row-form">
+      <div class="field"><label>Thuốc</label><select onchange="donRows[${i}].thuocId=parseInt(this.value)">${thuocOpts}</select></div>
+      <div class="field"><label>Số lượng</label><input type="number" value="${r.soLuong}" min="1" onchange="donRows[${i}].soLuong=parseInt(this.value)"></div>
+      <div class="field"><label>Tần suất & ghi chú</label><input type="text" value="${r.tanSuat}" placeholder="VD: 1 viên sáng + tối" onchange="donRows[${i}].tanSuat=this.value"></div>
+      <div class="field"><label>&nbsp;</label><button class="btn btn-danger btn-sm" onclick="xoaDong(${i})"><i class="ti ti-trash"></i></button></div>
+    </div>`).join('');
+}
+function themDong() { donRows.push({ thuocId: DB.thuoc[0].id, soLuong:10, tanSuat:'', ghiChu:'' }); renderDonForm(); }
+function xoaDong(i) { donRows.splice(i,1); renderDonForm(); }
+function luuDon() {
+  if (!selKhamId || !donRows.length) return;
+  const donId = nextId(DB.donThuoc);
+  DB.donThuoc.push({ id:donId, khamBenhId:selKhamId, ngayKe:new Date().toLocaleDateString('vi') });
+  donRows.forEach(r => DB.thuocTrongDon.push({ donThuocId:donId, thuocId:r.thuocId, soLuong:r.soLuong, tanSuat:r.tanSuat, ghiChu:r.ghiChu||'' }));
+  closeModal('modal-don');
+  renderDetail(selKhamId);
+  toast('Đã kê đơn thuốc');
+}
+
+function populateNV() {
+  const giuongOpts = DB.giuongBenh.filter(g=>g.trangThai==='free').map(g=>{
+    const k=DB.khoa.find(kh=>kh.id===g.khoaId);
+    return `<option value="${g.id}">Giường ${g.maGiuong} — Khoa ${k?.ten}</option>`;
+  }).join('');
+  $('#nv-giuong').innerHTML = giuongOpts || '<option value="">Không có giường trống</option>';
+}
+function luuNhapVien() {
+  if (!selKhamId) return;
+  const giuongId = parseInt($('#nv-giuong').value);
+  const lyDo = $('#nv-lydo').value.trim();
+  if (!giuongId) { toast('Không có giường trống','error'); return; }
+  const id = nextId(DB.nhapVien);
+  DB.nhapVien.push({ id, khamBenhId:selKhamId, giuongId, ngayNhap:new Date().toLocaleDateString('vi'), ngayXuat:null, lyDo });
+  const g = DB.giuongBenh.find(x=>x.id===giuongId);
+  if (g) g.trangThai = 'occupied';
+  closeModal('modal-nv');
+  renderDetail(selKhamId);
+  toast('Đã chỉ định nhập viện');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

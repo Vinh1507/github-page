@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thuốc — HospitalMS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left"><h1>Quản lý thuốc</h1><p>Danh mục thuốc và thống kê sử dụng</p></div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="openModal('modal-thuoc')"><i class="ti ti-plus"></i>Thêm thuốc</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px" id="stats"></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Danh mục thuốc (<span id="thuoc-count">0</span>)</div></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tên thuốc</th><th>Đơn vị</th><th>Mô tả</th><th>Số lần dùng</th><th></th></tr></thead>
+            <tbody id="thuoc-list"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Đơn thuốc gần đây</div></div>
+        <div id="don-list" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="modal-thuoc" class="modal-backdrop" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Thêm thuốc</span><button class="btn-icon" onclick="closeModal('modal-thuoc')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div class="field"><label>Tên thuốc</label><input type="text" id="th-ten" placeholder="VD: Paracetamol 500mg"></div>
+      <div class="field-row">
+        <div class="field"><label>Đơn vị</label><input type="text" id="th-dv" placeholder="Viên / Chai / Ống"></div>
+        <div class="field"><label>Mô tả</label><input type="text" id="th-mota" placeholder="Công dụng..."></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-thuoc')">Hủy</button>
+      <button class="btn btn-primary" onclick="themThuoc()"><i class="ti ti-check"></i>Thêm</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script>
+function init() {
+  renderSidebar($('#sidebar'));
+  renderStats(); renderThuoc(); renderDon();
+}
+
+function renderStats() {
+  const total = DB.thuoc.length;
+  const donCount = DB.donThuoc.length;
+  const tongLuot = DB.thuocTrongDon.length;
+  $('#stats').innerHTML = [
+    { label:'Loại thuốc', value:total, icon:'ti-pill', cls:'av-teal' },
+    { label:'Đơn thuốc', value:donCount, icon:'ti-prescription', cls:'av-blue' },
+    { label:'Lượt kê đơn', value:tongLuot, icon:'ti-receipt', cls:'av-purple' },
+  ].map(s=>`<div class="stat-card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><div class="avatar ${s.cls}" style="width:30px;height:30px;font-size:13px"><i class="ti ${s.icon}"></i></div><span class="stat-label" style="margin:0">${s.label}</span></div><div class="stat-value">${s.value}</div></div>`).join('');
+}
+
+function renderThuoc() {
+  $('#thuoc-count').textContent = DB.thuoc.length;
+  $('#thuoc-list').innerHTML = DB.thuoc.map(t=>{
+    const soLanDung = DB.thuocTrongDon.filter(td=>td.thuocId===t.id).length;
+    return `<tr>
+      <td><div style="font-weight:500">${t.ten}</div></td>
+      <td>${t.donVi}</td>
+      <td style="color:var(--text-2)">${t.moTa}</td>
+      <td><span style="font-weight:500;color:var(--teal-600)">${soLanDung}</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="xoaThuoc(${t.id})"><i class="ti ti-trash"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderDon() {
+  $('#don-list').innerHTML = DB.donThuoc.map(d=>{
+    const kb = DB.khamBenh.find(k=>k.id===d.khamBenhId);
+    const bn = DB.benhNhan.find(b=>b.id===kb?.benhNhanId);
+    const thuocs = DB.thuocTrongDon.filter(t=>t.donThuocId===d.id);
+    return `<div style="border:0.5px solid var(--border);border-radius:var(--radius-md);padding:12px 14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div style="font-size:13px;font-weight:500">${bn?.hoTen}</div>
+        <div style="font-size:11px;color:var(--text-3)">${d.ngayKe}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        ${thuocs.map(td=>{
+          const th = DB.thuoc.find(t=>t.id===td.thuocId);
+          return `<div style="font-size:12px;color:var(--text-2);display:flex;justify-content:space-between">
+            <span><i class="ti ti-pill" style="font-size:12px;color:var(--green-600)"></i> ${th?.ten}</span>
+            <span>${td.soLuong} ${th?.donVi} · ${td.tanSuat}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function themThuoc() {
+  const ten = $('#th-ten').value.trim();
+  const dv  = $('#th-dv').value.trim();
+  const mt  = $('#th-mota').value.trim();
+  if (!ten) return;
+  const id = nextId(DB.thuoc);
+  DB.thuoc.push({ id, ten, donVi:dv||'Viên', moTa:mt||'' });
+  ['th-ten','th-dv','th-mota'].forEach(x=>document.getElementById(x).value='');
+  closeModal('modal-thuoc');
+  renderStats(); renderThuoc();
+  toast('Đã thêm thuốc');
+}
+
+function xoaThuoc(id) {
+  if (!confirm('Xóa thuốc này?')) return;
+  DB.thuoc.splice(DB.thuoc.findIndex(t=>t.id===id),1);
+  renderStats(); renderThuoc();
+  toast('Đã xóa thuốc');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

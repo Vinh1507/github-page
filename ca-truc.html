@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ca trực — HospitalMS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left"><h1>Ca trực</h1><p>Lịch làm việc của bác sĩ theo phòng khám</p></div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="openModal('modal-ct')"><i class="ti ti-plus"></i>Thêm ca trực</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Danh sách ca trực</div></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>Bác sĩ</th><th>Phòng khám</th><th>Thời gian bắt đầu</th><th>Thời gian kết thúc</th><th>Ca khám</th><th>Xét nghiệm</th><th></th></tr></thead>
+          <tbody id="ct-list"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">Lưu ý thiết kế ERD</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+        <div style="background:var(--teal-50);border-radius:var(--radius-md);padding:12px 14px">
+          <div style="font-size:12px;font-weight:600;color:var(--teal-600);margin-bottom:6px"><i class="ti ti-calendar-time" style="font-size:14px;vertical-align:-2px"></i> CA_TRUC</div>
+          <div style="font-size:12px;color:var(--text-2)">Bác sĩ phải <strong>đang trong ca trực</strong> thì mới được khám. <code>KHAM_BENH</code> liên kết vào <code>CA_TRUC</code>, không phải thẳng vào <code>BAC_SI</code>.</div>
+        </div>
+        <div style="background:var(--purple-50);border-radius:var(--radius-md);padding:12px 14px">
+          <div style="font-size:12px;font-weight:600;color:var(--purple-600);margin-bottom:6px"><i class="ti ti-microscope" style="font-size:14px;vertical-align:-2px"></i> XET_NGHIEM</div>
+          <div style="font-size:12px;color:var(--text-2)">Xét nghiệm có thể do <strong>bác sĩ khác</strong> thực hiện — FK <code>ca_truc_thuc_hien_id</code> khác với ca trực của lần khám chính.</div>
+        </div>
+        <div style="background:var(--amber-50);border-radius:var(--radius-md);padding:12px 14px">
+          <div style="font-size:12px;font-weight:600;color:var(--amber-600);margin-bottom:6px"><i class="ti ti-bed" style="font-size:14px;vertical-align:-2px"></i> NHAP_VIEN</div>
+          <div style="font-size:12px;color:var(--text-2)">Liên kết từ <code>KHAM_BENH</code> (lần khám dẫn đến nhập viện) và <code>GIUONG_BENH</code> (giường cụ thể được phân).</div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="modal-ct" class="modal-backdrop" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Thêm ca trực</span><button class="btn-icon" onclick="closeModal('modal-ct')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div class="field"><label>Bác sĩ</label><select id="ct-bs"></select></div>
+      <div class="field-row">
+        <div class="field"><label>Bắt đầu (giờ)</label><input type="time" id="ct-bd" value="08:00"></div>
+        <div class="field"><label>Kết thúc (giờ)</label><input type="time" id="ct-kt" value="16:00"></div>
+      </div>
+      <div class="field"><label>Ngày</label><input type="date" id="ct-ng"></div>
+      <div class="field"><label>Phòng khám</label><input type="text" id="ct-pk" placeholder="P.101"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-ct')">Hủy</button>
+      <button class="btn btn-primary" onclick="themCT()"><i class="ti ti-check"></i>Thêm ca</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script>
+function init() {
+  renderSidebar($('#sidebar'));
+  $('#ct-bs').innerHTML = DB.bacSi.map(b=>`<option value="${b.id}">${b.hoTen}</option>`).join('');
+  render();
+}
+
+function render() {
+  $('#ct-list').innerHTML = DB.caTruc.map(ct=>{
+    const bs = DB.bacSi.find(b=>b.id===ct.bacSiId);
+    const soKham = DB.khamBenh.filter(k=>k.caTrucId===ct.id).length;
+    const soXN   = DB.xetNghiem.filter(x=>x.caTrucThucHienId===ct.id).length;
+    return `<tr>
+      <td>${avatar(initials(bs?.hoTen||''), bs?.avClass||'av-teal')}</td>
+      <td><div style="font-weight:500">${bs?.hoTen}</div><div style="font-size:11px;color:var(--text-3)">${bs?.chuyenKhoa}</div></td>
+      <td>${badge(ct.phongKham,'badge-teal')}</td>
+      <td>${ct.batDau}</td>
+      <td>${ct.ketThuc}</td>
+      <td><span style="font-weight:500;color:var(--teal-600)">${soKham}</span> ca khám</td>
+      <td><span style="font-weight:500;color:var(--purple-600)">${soXN}</span> xét nghiệm</td>
+      <td><button class="btn btn-danger btn-sm" onclick="xoaCT(${ct.id})"><i class="ti ti-trash"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+
+function themCT() {
+  const bsId = parseInt($('#ct-bs').value);
+  const bd   = $('#ct-bd').value;
+  const kt   = $('#ct-kt').value;
+  const ng   = $('#ct-ng').value;
+  const pk   = $('#ct-pk').value.trim();
+  const ngFmt = ng ? new Date(ng).toLocaleDateString('vi') : new Date().toLocaleDateString('vi');
+  const id = nextId(DB.caTruc);
+  DB.caTruc.push({ id, bacSiId:bsId, batDau:`${bd} ${ngFmt}`, ketThuc:`${kt} ${ngFmt}`, phongKham:pk||'P.100' });
+  closeModal('modal-ct');
+  render();
+  toast('Đã thêm ca trực');
+}
+
+function xoaCT(id) {
+  if (!confirm('Xóa ca trực này?')) return;
+  DB.caTruc.splice(DB.caTruc.findIndex(c=>c.id===id),1);
+  render();
+  toast('Đã xóa ca trực');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

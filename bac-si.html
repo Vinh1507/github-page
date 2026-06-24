@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bác sĩ — HospitalMS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left"><h1>Bác sĩ</h1><p>Quản lý bác sĩ và ca trực</p></div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="openModal('modal-bs')"><i class="ti ti-plus"></i>Thêm bác sĩ</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Danh sách bác sĩ</div></div>
+        <div id="bs-list" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Ca trực hôm nay</div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-ct')"><i class="ti ti-plus"></i>Thêm ca</button>
+        </div>
+        <div id="ct-list" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="modal-bs" class="modal-backdrop" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Thêm bác sĩ</span><button class="btn-icon" onclick="closeModal('modal-bs')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div class="field"><label>Họ tên</label><input type="text" id="bs-ht" placeholder="BS. Nguyễn Văn A"></div>
+      <div class="field"><label>Chuyên khoa</label><input type="text" id="bs-ck" placeholder="Nội tổng hợp"></div>
+      <div class="field"><label>Khoa</label><select id="bs-khoa"></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-bs')">Hủy</button>
+      <button class="btn btn-primary" onclick="themBS()"><i class="ti ti-check"></i>Thêm</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-ct" class="modal-backdrop" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Thêm ca trực</span><button class="btn-icon" onclick="closeModal('modal-ct')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div class="field"><label>Bác sĩ</label><select id="ct-bs"></select></div>
+      <div class="field-row">
+        <div class="field"><label>Bắt đầu</label><input type="time" id="ct-bd" value="08:00"></div>
+        <div class="field"><label>Kết thúc</label><input type="time" id="ct-kt" value="16:00"></div>
+      </div>
+      <div class="field"><label>Phòng khám</label><input type="text" id="ct-pk" placeholder="P.101"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-ct')">Hủy</button>
+      <button class="btn btn-primary" onclick="themCaTruc()"><i class="ti ti-check"></i>Thêm ca</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script>
+const avClasses=['av-teal','av-blue','av-purple','av-coral','av-amber'];
+
+function init() {
+  renderSidebar($('#sidebar'));
+  const khoaOpts = DB.khoa.map(k=>`<option value="${k.id}">${k.ten}</option>`).join('');
+  $('#bs-khoa').innerHTML = khoaOpts;
+  const bsOpts = DB.bacSi.map(b=>`<option value="${b.id}">${b.hoTen}</option>`).join('');
+  $('#ct-bs').innerHTML = bsOpts;
+  renderBS(); renderCT();
+}
+
+function renderBS() {
+  $('#bs-list').innerHTML = DB.bacSi.map(b=>{
+    const khoa = DB.khoa.find(k=>k.id===b.khoaId);
+    const soKham = DB.caTruc.filter(c=>c.bacSiId===b.id).reduce((acc,c)=>acc+DB.khamBenh.filter(k=>k.caTrucId===c.id).length,0);
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:var(--radius-md)">
+      ${avatar(initials(b.hoTen), b.avClass)}
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500">${b.hoTen}</div>
+        <div style="font-size:11px;color:var(--text-3)">${b.chuyenKhoa} · ${khoa?.ten}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:12px;font-weight:500;color:var(--teal-600)">${soKham} ca</div>
+        <div style="font-size:10px;color:var(--text-3)">đã khám</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="xoaBS(${b.id})"><i class="ti ti-trash"></i></button>
+    </div>`;
+  }).join('');
+}
+
+function renderCT() {
+  $('#ct-list').innerHTML = DB.caTruc.map(ct=>{
+    const bs = DB.bacSi.find(b=>b.id===ct.bacSiId);
+    const soKham = DB.khamBenh.filter(k=>k.caTrucId===ct.id).length;
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border:0.5px solid var(--border);border-radius:var(--radius-md)">
+      ${avatar(initials(bs?.hoTen||''), bs?.avClass||'av-teal')}
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500">${bs?.hoTen}</div>
+        <div style="font-size:11px;color:var(--text-3)">${ct.phongKham} · ${ct.batDau.split(' ')[0]} – ${ct.ketThuc.split(' ')[0]}</div>
+      </div>
+      <div style="font-size:12px;color:var(--text-2)">${soKham} ca khám</div>
+      ${badge('Đang trực','badge-teal')}
+    </div>`;
+  }).join('');
+}
+
+function themBS() {
+  const hoTen = $('#bs-ht').value.trim();
+  const ck    = $('#bs-ck').value.trim();
+  const khoaId= parseInt($('#bs-khoa').value);
+  if (!hoTen) return;
+  const id = nextId(DB.bacSi);
+  DB.bacSi.push({ id, khoaId, hoTen, chuyenKhoa:ck||'Đa khoa', avClass:avClasses[id%avClasses.length] });
+  $('#bs-ht').value=''; $('#bs-ck').value='';
+  closeModal('modal-bs');
+  $('#ct-bs').innerHTML = DB.bacSi.map(b=>`<option value="${b.id}">${b.hoTen}</option>`).join('');
+  renderBS();
+  toast('Đã thêm bác sĩ');
+}
+
+function xoaBS(id) {
+  if (!confirm('Xóa bác sĩ này?')) return;
+  DB.bacSi.splice(DB.bacSi.findIndex(b=>b.id===id),1);
+  renderBS(); renderCT();
+  toast('Đã xóa bác sĩ');
+}
+
+function themCaTruc() {
+  const bsId = parseInt($('#ct-bs').value);
+  const bd   = $('#ct-bd').value;
+  const kt   = $('#ct-kt').value;
+  const pk   = $('#ct-pk').value.trim();
+  const today = new Date().toLocaleDateString('vi');
+  const id = nextId(DB.caTruc);
+  DB.caTruc.push({ id, bacSiId:bsId, batDau:`${bd} ${today}`, ketThuc:`${kt} ${today}`, phongKham:pk||'P.100' });
+  closeModal('modal-ct');
+  renderCT();
+  toast('Đã thêm ca trực');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

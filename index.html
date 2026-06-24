@@ -1,254 +1,132 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Giải đấu — Football Management</title>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — HospitalMS</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 </head>
 <body>
 <div class="app">
   <nav class="sidebar" id="sidebar"></nav>
-
   <main class="main">
     <div class="topbar">
       <div class="topbar-left">
-        <h1>Giải đấu</h1>
-        <p>Quản lý các giải đấu và mùa giải</p>
-      </div>
-      <div class="topbar-actions">
-        <button class="btn btn-primary" onclick="openModal('modal-them-giai')">
-          <i class="ti ti-plus" aria-hidden="true"></i>Tạo giải đấu
-        </button>
+        <h1>Dashboard</h1>
+        <p>Bệnh viện Đa khoa Trung ương · Thứ Hai, 16/06/2024</p>
       </div>
     </div>
 
     <div class="stats-grid" id="stats"></div>
 
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">Danh sách giải đấu</div>
-          <div class="card-sub">Nhấn vào giải đấu để xem các mùa giải</div>
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Lịch khám hôm nay</div>
+          <a href="kham-benh.html" class="btn btn-secondary btn-sm">Xem tất cả</a>
         </div>
-        <div class="search-wrap">
-          <i class="ti ti-search" aria-hidden="true"></i>
-          <input type="text" id="search-giai" placeholder="Tìm kiếm..." oninput="filterGiai()">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Bệnh nhân</th><th>Bác sĩ</th><th>Phòng</th><th>Giờ</th><th>Trạng thái</th></tr></thead>
+            <tbody id="kham-list"></tbody>
+          </table>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Tên giải đấu</th>
-              <th>Số mùa</th>
-              <th>Trạng thái</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody id="giai-list"></tbody>
-        </table>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">Giường bệnh</div></div>
+        <div id="giuong-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+        <div style="display:flex;gap:12px;margin-top:14px;font-size:12px;color:var(--text-3)">
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--teal-50);border:0.5px solid var(--teal-600);display:inline-block"></span>Trống</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:var(--red-50);border:0.5px solid var(--red-600);display:inline-block"></span>Có bệnh nhân</span>
+        </div>
       </div>
     </div>
 
-    <div class="card" id="mua-giai-card" style="display:none">
-      <div class="card-header">
-        <div>
-          <div class="card-title" id="mua-giai-title">Mùa giải</div>
-          <div class="card-sub">Danh sách các mùa giải</div>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="openModal('modal-them-mua')">
-          <i class="ti ti-plus" aria-hidden="true"></i>Thêm mùa
-        </button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Ca trực đang hoạt động</div><a href="ca-truc.html" class="btn btn-secondary btn-sm">Quản lý</a></div>
+        <div id="ca-truc-list" style="display:flex;flex-direction:column;gap:8px"></div>
       </div>
-      <div id="mua-list" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Bệnh nhân đang nhập viện</div><a href="nhap-vien.html" class="btn btn-secondary btn-sm">Xem tất cả</a></div>
+        <div id="nhap-vien-list" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
     </div>
   </main>
 </div>
-
-<!-- Modal thêm giải đấu -->
-<div id="modal-them-giai" class="modal-backdrop" style="display:none">
-  <div class="modal">
-    <div class="modal-header">
-      <span class="modal-title">Tạo giải đấu mới</span>
-      <button class="btn-icon" onclick="closeModal('modal-them-giai')"><i class="ti ti-x"></i></button>
-    </div>
-    <div class="modal-body">
-      <div class="field">
-        <label>Tên giải đấu</label>
-        <input type="text" id="new-giai-ten" placeholder="VD: V.League 1">
-      </div>
-      <div class="field">
-        <label>Mô tả</label>
-        <input type="text" id="new-giai-mota" placeholder="VD: Giải VĐQG Việt Nam">
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="closeModal('modal-them-giai')">Hủy</button>
-      <button class="btn btn-primary" onclick="themGiai()">Tạo giải đấu</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal thêm mùa giải -->
-<div id="modal-them-mua" class="modal-backdrop" style="display:none">
-  <div class="modal">
-    <div class="modal-header">
-      <span class="modal-title">Thêm mùa giải</span>
-      <button class="btn-icon" onclick="closeModal('modal-them-mua')"><i class="ti ti-x"></i></button>
-    </div>
-    <div class="modal-body">
-      <div class="field">
-        <label>Tên mùa giải</label>
-        <input type="text" id="new-mua-ten" placeholder="VD: 2025–26">
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-secondary" onclick="closeModal('modal-them-mua')">Hủy</button>
-      <button class="btn btn-primary" onclick="themMua()">Thêm</button>
-    </div>
-  </div>
-</div>
-
-<style>
-.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;display:flex;align-items:center;justify-content:center}
-.modal{background:var(--surface);border-radius:var(--radius-lg);width:440px;max-width:95vw;box-shadow:var(--shadow-md)}
-.modal-header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:0.5px solid var(--border)}
-.modal-title{font-size:15px;font-weight:600;color:var(--text)}
-.modal-body{padding:20px;display:flex;flex-direction:column;gap:14px}
-.modal-footer{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:0.5px solid var(--border)}
-.field{display:flex;flex-direction:column;gap:6px}
-.field label{font-size:12px;font-weight:500;color:var(--text-2)}
-.field input,.field select{width:100%}
-.btn-icon{background:none;border:none;cursor:pointer;color:var(--text-2);font-size:18px;display:flex;align-items:center}
-.mua-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:var(--bg);border-radius:var(--radius-md)}
-.mua-row .mua-name{font-size:13px;font-weight:500;color:var(--text)}
-.mua-row .mua-meta{font-size:11px;color:var(--text-3);margin-top:2px}
-</style>
-
 <script src="js/data.js"></script>
 <script>
-let selectedGiaiId = null;
-
 function init() {
   renderSidebar($('#sidebar'));
-  renderStats();
-  renderGiai();
-}
 
-function renderStats() {
-  const total = DB.giaiDau.length;
-  const active = DB.giaiDau.filter(g => g.trangThai === 'active').length;
-  const doiDK  = DB.dangKyDoiBong.filter(d => d.muaGiaiId === 1).length;
+  const tongBN  = DB.benhNhan.length;
+  const tongBS  = DB.bacSi.length;
+  const khamHN  = DB.khamBenh.length;
+  const nhapVien= DB.nhapVien.filter(n=>!n.ngayXuat).length;
   $('#stats').innerHTML = [
-    { label: 'Tổng giải đấu', value: total, sub: 'Đang quản lý' },
-    { label: 'Đang diễn ra',  value: active, sub: 'Giải hoạt động' },
-    { label: 'Đội đã đăng ký',value: doiDK, sub: 'Mùa 2024–25' },
-    { label: 'Tổng mùa giải', value: DB.muaGiai.length, sub: 'Tất cả giải' },
-  ].map(s => `
-    <div class="stat-card">
-      <div class="stat-label">${s.label}</div>
-      <div class="stat-value">${s.value}</div>
-      <div class="stat-sub">${s.sub}</div>
-    </div>`).join('');
-}
+    { icon:'ti-user-heart', color:'av-teal',   label:'Bệnh nhân', value: tongBN,  sub:'Đang quản lý' },
+    { icon:'ti-stethoscope',color:'av-blue',   label:'Bác sĩ',    value: tongBS,  sub:'Đang công tác' },
+    { icon:'ti-clipboard',  color:'av-purple', label:'Ca khám HN', value: khamHN, sub:'Hôm nay' },
+    { icon:'ti-bed',        color:'av-coral',  label:'Nhập viện',  value: nhapVien,sub:'Đang điều trị' },
+  ].map(s=>`<div class="stat-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+      <div class="avatar ${s.color}" style="width:32px;height:32px;font-size:14px"><i class="ti ${s.icon}"></i></div>
+      <span class="stat-label" style="margin:0">${s.label}</span>
+    </div>
+    <div class="stat-value">${s.value}</div>
+    <div class="stat-sub">${s.sub}</div>
+  </div>`).join('');
 
-function renderGiai(data = DB.giaiDau) {
-  $('#giai-list').innerHTML = data.map(g => `
-    <tr style="cursor:pointer" onclick="selectGiai(${g.id})">
-      <td>
-        <div style="font-weight:500">${g.ten}</div>
-        <div style="font-size:11px;color:var(--text-3)">${g.moTa}</div>
-      </td>
-      <td>${g.soMua} mùa</td>
-      <td>${badge(g.trangThai)}</td>
-      <td>
-        <div style="display:flex;gap:6px">
-          <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation();selectGiai(${g.id})">
-            <i class="ti ti-list" aria-hidden="true"></i>Mùa giải
-          </button>
-          <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();xoaGiai(${g.id})">
-            <i class="ti ti-trash" aria-hidden="true"></i>
-          </button>
-        </div>
-      </td>
-    </tr>`).join('') || `<tr><td colspan="4"><div class="empty"><i class="ti ti-trophy-off"></i><p>Chưa có giải đấu nào</p></div></td></tr>`;
-}
+  $('#kham-list').innerHTML = DB.khamBenh.map(k=>{
+    const bn = DB.benhNhan.find(b=>b.id===k.benhNhanId);
+    const ct = DB.caTruc.find(c=>c.id===k.caTrucId);
+    const bs = DB.bacSi.find(b=>b.id===ct?.bacSiId);
+    const cls = k.trangThai==='active'?'badge-info':'badge-teal';
+    const txt = k.trangThai==='active'?'Đang khám':'Hoàn thành';
+    return `<tr>
+      <td><div style="font-weight:500">${bn?.hoTen}</div></td>
+      <td style="color:var(--text-2)">${bs?.hoTen?.replace('BS. ','')}</td>
+      <td>${ct?.phongKham}</td>
+      <td style="color:var(--text-3)">${k.thoiGian.split(' ')[0]}</td>
+      <td>${badge(txt,cls)}</td>
+    </tr>`;
+  }).join('');
 
-function selectGiai(id) {
-  selectedGiaiId = id;
-  const g = DB.giaiDau.find(x => x.id === id);
-  $('#mua-giai-title').textContent = `Mùa giải — ${g.ten}`;
-  renderMua(id);
-  $('#mua-giai-card').style.display = '';
-  $('#mua-giai-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
+  $('#giuong-grid').innerHTML = DB.giuongBenh.map(g=>{
+    const occ = g.trangThai==='occupied';
+    return `<div style="padding:10px;border-radius:var(--radius-md);border:0.5px solid ${occ?'var(--red-600)':'var(--teal-600)'};background:${occ?'var(--red-50)':'var(--teal-50)'};text-align:center;cursor:pointer">
+      <i class="ti ti-bed" style="font-size:18px;color:${occ?'var(--red-600)':'var(--teal-600)'}"></i>
+      <div style="font-size:12px;font-weight:500;color:${occ?'var(--red-600)':'var(--teal-600)'};margin-top:2px">${g.maGiuong}</div>
+      <div style="font-size:10px;color:var(--text-3)">${DB.khoa.find(k=>k.id===g.khoaId)?.ten}</div>
+    </div>`;
+  }).join('');
 
-function renderMua(giaiId) {
-  const muas = DB.muaGiai.filter(m => m.giaiDauId === giaiId);
-  $('#mua-list').innerHTML = muas.length ? muas.map(m => `
-    <div class="mua-row">
-      <div>
-        <div class="mua-name">Mùa ${m.ten}</div>
-        <div class="mua-meta">${m.soDoiDK} đội · ${m.soTran} trận · ${m.soTrongTai} trọng tài</div>
+  $('#ca-truc-list').innerHTML = DB.caTruc.map(ct=>{
+    const bs = DB.bacSi.find(b=>b.id===ct.bacSiId);
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:var(--radius-md)">
+      ${avatar(initials(bs?.hoTen||''), bs?.avClass||'av-teal')}
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:500">${bs?.hoTen}</div>
+        <div style="font-size:11px;color:var(--text-3)">${ct.phongKham} · ${ct.batDau.split(' ')[0]} – ${ct.ketThuc.split(' ')[0]}</div>
       </div>
-      <div style="display:flex;align-items:center;gap:8px">
-        ${badge(m.trangThai)}
-        <a href="tran-dau.html" class="btn btn-secondary btn-sm">
-          <i class="ti ti-ball-football" aria-hidden="true"></i>Trận đấu
-        </a>
+      ${badge('Đang trực','badge-teal')}
+    </div>`;
+  }).join('');
+
+  $('#nhap-vien-list').innerHTML = DB.nhapVien.filter(n=>!n.ngayXuat).map(nv=>{
+    const kb = DB.khamBenh.find(k=>k.id===nv.khamBenhId);
+    const bn = DB.benhNhan.find(b=>b.id===kb?.benhNhanId);
+    const g  = DB.giuongBenh.find(g=>g.id===nv.giuongId);
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:var(--radius-md)">
+      ${avatar(initials(bn?.hoTen||''), bn?.avClass||'av-teal')}
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500">${bn?.hoTen}</div>
+        <div style="font-size:11px;color:var(--text-3)">Giường ${g?.maGiuong} · Nhập: ${nv.ngayNhap}</div>
       </div>
-    </div>`).join('') :
-    `<div class="empty"><i class="ti ti-calendar-off"></i><p>Chưa có mùa giải nào</p></div>`;
+    </div>`;
+  }).join('') || `<div class="empty" style="padding:20px"><i class="ti ti-bed-off"></i><p>Không có bệnh nhân nhập viện</p></div>`;
 }
-
-function filterGiai() {
-  const q = $('#search-giai').value.toLowerCase();
-  renderGiai(DB.giaiDau.filter(g => g.ten.toLowerCase().includes(q) || g.moTa.toLowerCase().includes(q)));
-}
-
-function themGiai() {
-  const ten = $('#new-giai-ten').value.trim();
-  const moTa = $('#new-giai-mota').value.trim();
-  if (!ten) return;
-  const id = DB.giaiDau.length ? Math.max(...DB.giaiDau.map(g=>g.id)) + 1 : 1;
-  DB.giaiDau.push({ id, ten, moTa, soMua: 0, trangThai: 'upcoming' });
-  closeModal('modal-them-giai');
-  $('#new-giai-ten').value = '';
-  $('#new-giai-mota').value = '';
-  renderGiai();
-  renderStats();
-  toast('Đã tạo giải đấu mới');
-}
-
-function themMua() {
-  const ten = $('#new-mua-ten').value.trim();
-  if (!ten || !selectedGiaiId) return;
-  const id = DB.muaGiai.length ? Math.max(...DB.muaGiai.map(m=>m.id)) + 1 : 1;
-  DB.muaGiai.push({ id, giaiDauId: selectedGiaiId, ten, soTran: 0, soDoiDK: 0, soTrongTai: 0, trangThai: 'upcoming' });
-  const g = DB.giaiDau.find(x => x.id === selectedGiaiId);
-  if (g) g.soMua++;
-  closeModal('modal-them-mua');
-  $('#new-mua-ten').value = '';
-  renderMua(selectedGiaiId);
-  renderStats();
-  toast('Đã thêm mùa giải');
-}
-
-function xoaGiai(id) {
-  if (!confirm('Xóa giải đấu này?')) return;
-  const idx = DB.giaiDau.findIndex(g => g.id === id);
-  if (idx > -1) DB.giaiDau.splice(idx, 1);
-  if (selectedGiaiId === id) { selectedGiaiId = null; $('#mua-giai-card').style.display = 'none'; }
-  renderGiai();
-  renderStats();
-  toast('Đã xóa giải đấu');
-}
-
-function openModal(id)  { $('#' + id).style.display = 'flex'; }
-function closeModal(id) { $('#' + id).style.display = 'none'; }
-
 document.addEventListener('DOMContentLoaded', init);
 </script>
 </body>

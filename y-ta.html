@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Y tá — HospitalMS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar"></nav>
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left"><h1>Y tá</h1><p>Quản lý y tá và phân công chăm sóc bệnh nhân</p></div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="openModal('modal-yta')"><i class="ti ti-plus"></i>Thêm y tá</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card">
+        <div class="card-header"><div class="card-title">Danh sách y tá (<span id="yta-count">0</span>)</div></div>
+        <div id="yta-list" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Phân công chăm sóc</div></div>
+        <div id="cs-list" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div id="modal-yta" class="modal-backdrop" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Thêm y tá</span><button class="btn-icon" onclick="closeModal('modal-yta')"><i class="ti ti-x"></i></button></div>
+    <div class="modal-body">
+      <div class="field"><label>Họ tên</label><input type="text" id="yt-ht" placeholder="YT. Nguyễn Thị A"></div>
+      <div class="field"><label>Khoa</label><select id="yt-khoa"></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-yta')">Hủy</button>
+      <button class="btn btn-primary" onclick="themYTa()"><i class="ti ti-check"></i>Thêm</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script>
+const avClasses=['av-teal','av-blue','av-purple','av-coral','av-amber'];
+function init() {
+  renderSidebar($('#sidebar'));
+  $('#yt-khoa').innerHTML = DB.khoa.map(k=>`<option value="${k.id}">${k.ten}</option>`).join('');
+  render();
+}
+
+function render() {
+  $('#yta-count').textContent = DB.yTa.length;
+  $('#yta-list').innerHTML = DB.yTa.map(y=>{
+    const k = DB.khoa.find(kh=>kh.id===y.khoaId);
+    const csCount = DB.chamSoc.filter(c=>c.yTaId===y.id).length;
+    return `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg);border-radius:var(--radius-md)">
+      ${avatar(initials(y.hoTen), y.avClass)}
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500">${y.hoTen}</div>
+        <div style="font-size:11px;color:var(--text-3)">Khoa ${k?.ten}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:12px;font-weight:500;color:var(--teal-600)">${csCount}</div>
+        <div style="font-size:10px;color:var(--text-3)">ca CS</div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="xoaYT(${y.id})"><i class="ti ti-trash"></i></button>
+    </div>`;
+  }).join('');
+
+  $('#cs-list').innerHTML = DB.chamSoc.map(cs=>{
+    const yt = DB.yTa.find(y=>y.id===cs.yTaId);
+    const nv = DB.nhapVien.find(n=>n.id===cs.nhapVienId);
+    const kb = DB.khamBenh.find(k=>k.id===nv?.khamBenhId);
+    const bn = DB.benhNhan.find(b=>b.id===kb?.benhNhanId);
+    const g  = DB.giuongBenh.find(g=>g.id===nv?.giuongId);
+    return `<div style="border:0.5px solid var(--border);border-radius:var(--radius-md);padding:12px 14px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+        ${avatar(initials(yt?.hoTen||''), yt?.avClass||'av-teal', 32)}
+        <div>
+          <div style="font-size:13px;font-weight:500">${yt?.hoTen}</div>
+          <div style="font-size:11px;color:var(--text-3)">→ ${bn?.hoTen} · Giường ${g?.maGiuong}</div>
+        </div>
+      </div>
+      ${cs.ghiChu ? `<div style="font-size:12px;color:var(--text-2);padding:6px 8px;background:var(--bg);border-radius:var(--radius-sm)">${cs.ghiChu}</div>` : ''}
+      <div style="font-size:11px;color:var(--text-3);margin-top:4px"><i class="ti ti-clock" style="font-size:11px"></i> ${cs.thoiGianBatDau}</div>
+    </div>`;
+  }).join('') || `<div class="empty" style="padding:20px"><i class="ti ti-user-off"></i><p>Chưa có phân công</p></div>`;
+}
+
+function themYTa() {
+  const hoTen = $('#yt-ht').value.trim();
+  const khoaId = parseInt($('#yt-khoa').value);
+  if (!hoTen) return;
+  const id = nextId(DB.yTa);
+  DB.yTa.push({ id, khoaId, hoTen, avClass:avClasses[id%avClasses.length] });
+  $('#yt-ht').value='';
+  closeModal('modal-yta');
+  render();
+  toast('Đã thêm y tá');
+}
+
+function xoaYT(id) {
+  if (!confirm('Xóa y tá này?')) return;
+  DB.yTa.splice(DB.yTa.findIndex(y=>y.id===id),1);
+  render();
+  toast('Đã xóa y tá');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
